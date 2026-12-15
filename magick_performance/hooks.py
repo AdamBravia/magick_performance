@@ -259,5 +259,7 @@ fixtures = [
     {"dt": "Workflow Action Master", "filters": [["workflow_action_name", "in", ["Submit Self Review", "Submit to HR", "Approve", "Reject", "Finalize", "Communicate to Employee", "Request Revision", "Revise", "Submit for Approval", "Approve Revision", "Reject Revision"]]]},
     {"dt": "Notification", "filters": [["document_type", "in", ["Performance Evaluation", "KRA and Goal Setup"]]]},
     {"dt": "Property Setter", "filters": [["doc_type", "in", ["KRA and Goal Setup", "Performance Evaluation", "Appraisee"]]]},
-    {"dt": "Custom DocPerm", "filters": [["parent", "in", ["KRA and Goal Setup", "Performance Evaluation"]]]},
+    {"dt": "Custom DocPerm", "filters": [["parent", "in", ["KRA and Goal Setup", "Performance Evaluation", "Performance Settings"]]]},
+    {"dt": "Report", "filters": [["name", "in", ["Cycle Progress", "Score Distribution", "Manager Queue", "Recommendations"]]]},
+    {"dt": "Workspace", "filters": [["name", "in", ["Magick Performance"]]]},
 ]
