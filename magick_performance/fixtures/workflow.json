@@ -5,7 +5,7 @@
   "document_type": "Performance Evaluation",
   "enable_action_confirmation": 0,
   "is_active": 1,
-  "modified": "2026-06-11 11:05:44.302074",
+  "modified": "2026-12-16 00:30:00.000000",
   "name": "Performance Evaluation",
   "override_status": 0,
   "send_email_alert": 0,
@@ -50,7 +50,7 @@
     "workflow_builder_id": null
    },
    {
-    "allow_edit": "Employee",
+    "allow_edit": "HR Manager",
     "avoid_status_override": 0,
     "doc_status": "0",
     "is_optional_state": 0,
