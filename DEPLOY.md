@@ -23,6 +23,25 @@ What changes on the site after `bench migrate`:
 | Appraisee | Property Setter `ignore_user_permissions = 1` on `Appraisee.employee` so employees can read their company's Performance Settings although it lists other employees |
 | Employee links | stricter Employee link-title formatter on the two forms (Reports To no longer shows the employee's own name) |
 
+## Release 2026-12-16 (branch `fix/2026-12-16-reports-workspace`)
+
+Builds on the 2026-09-17 release. Nothing in it has been run on a Frappe site yet: test it on testerp first.
+
+| Area | Change |
+|---|---|
+| Reports | New fixture `report.json`: Script Reports **Cycle Progress**, **Score Distribution**, **Manager Queue**, **Recommendations** (built in the lab on 13 Jul 2026, taken from the lab database backup of 5 Oct 2026). Roles: HR User, HR Manager, System Manager; Manager Queue also Line Manager. |
+| Workspace | New fixture `workspace.json`: public Workspace **Magick Performance** (cards Reports, Documents, Setup). In the lab it was called "Performance", but HRMS ships its own standard Workspace "Performance", so the lab copy had overwritten it. Renamed so the two do not fight on migrate. Report links now open as query reports. |
+| Performance Settings | New field `evaluation_deadline` (Date, editable after submit). The daily reminder script already reads it; without the field that script fails every day. |
+| Performance Settings | Custom DocPerm rows now shipped (the 2026-09-17 notes promised Employee/Line Manager read access, but the rows were not in the fixture and `hooks.py` did not export them). Same five rows as the lab: HR Manager, HR User, System Manager, Employee (read), Line Manager (read). |
+| Blast e-mail API | Fixed: the role check used a variable named `_roles`; Frappe's safe_exec refuses names that start with `_`, so the button failed. The blast now also hands each KRA draft to the employee as owner (Employee access to KRA is "only if owner"), and repairs that on a repeated blast. |
+| Performance Evaluation | Server guard before scoring: for anyone who is not the employee's line manager or HR, manager fields (manager ratings, adjusted progression, feedback, recommendation, reason, adjustment notes) keep their stored values; a Finalized evaluation can only be saved by HR. Workflow: state Finalized is editable by HR Manager (was Employee). |
+| KRA and Goal Setup | Cannot go to Pending Manager Approval without a line manager user (nobody could approve it). |
+| Client Script | "Perfomance Settings" (old misspelt copy of "Performance Settings Form", same code, both enabled) is now disabled, so the form script runs once. |
+
+Before migrating on production, check:
+- **Performance Reminder Daily** is enabled in the fixture. With this release it starts working. It only acts on submitted Performance Settings with a deadline in reach (D-7 to 7 days overdue), but confirm with HR before the first cycle that uses deadlines, or disable it on the site.
+- The Workspace sidebar entry: on v16 the sidebar may need a Workspace Sidebar / Desktop Icon entry for "Magick Performance". Check on testerp that it shows; if not, add one there and export it.
+
 ## Steps
 
 1. Build the image from this commit (the app folder replaces the previous one in `apps/magick_performance`).
