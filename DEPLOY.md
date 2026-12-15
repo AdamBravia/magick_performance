@@ -50,6 +50,7 @@ Added after a read-only look at testerp (16 Dec 2026, 03.50; testerp runs the Ju
   employee.
 
 Before migrating on production, check:
+- **Back up the database first, and do not save an existing Performance Evaluation.** Production holds the 2025 results, typed in by hand. Since the September release the server script "Performance Evaluation" recalculates the three totals, the final score and the band from the tables on every save, in every status, and the doctype keeps no change history (`track_changes` is 0). Saving one of the hand-typed records can replace its result for good. Protect those records before this release goes to production.
 - **Performance Reminder Daily** is enabled in the fixture. With this release it starts working. It only acts on submitted Performance Settings with a deadline in reach (D-7 to 7 days overdue), but confirm with HR before the first cycle that uses deadlines, or disable it on the site.
 - The Workspace sidebar entry: on v16 the sidebar may need a Workspace Sidebar / Desktop Icon entry for "Magick Performance". Check on testerp that it shows; if not, add one there and export it.
 
@@ -62,10 +63,13 @@ Before migrating on production, check:
    the old permissions.
 4. `bench --site <site> clear-cache`.
 5. Smoke test as an Employee (not System Manager): open Performance → KRA and Goal Setup → New; the
-   Employee is pre-filled and no "Insufficient Permission for Performance Settings" appears. Open an
-   existing Performance Evaluation and Save: scores are on a 0–5 scale and the band is filled.
+   Employee is pre-filled and no "Insufficient Permission for Performance Settings" appears. For the
+   scoring check use a Performance Evaluation made for this test and Save it: scores are on a 0–5 scale
+   and the band is filled. Never do this with an existing evaluation on production: the save
+   recalculates its scores (see "Before migrating on production").
 
 ## Rollback
 
 Deploy the previous image and run `bench migrate` again; the previous fixtures re-import. Scores computed
-by the new Server Script stay as stored values (harmless).
+by the new Server Script stay as stored values: a rollback does not bring back a result that a save
+replaced; only the database backup does.
