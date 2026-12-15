@@ -15,7 +15,9 @@ import os
 
 import frappe
 
-APP_DOCTYPES = ("KRA and Goal Setup", "Performance Evaluation")
+# Performance Settings added 2026-12-16: its rows are now shipped too, and testerp still holds older rows
+# (HR User with write/create/delete) that would otherwise stay next to the shipped ones.
+APP_DOCTYPES = ("KRA and Goal Setup", "Performance Evaluation", "Performance Settings")
 
 
 def _fixture_rows():

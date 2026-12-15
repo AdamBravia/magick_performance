@@ -38,6 +38,17 @@ Builds on the 2026-09-17 release. Nothing in it has been run on a Frappe site ye
 | KRA and Goal Setup | Cannot go to Pending Manager Approval without a line manager user (nobody could approve it). |
 | Client Script | "Perfomance Settings" (old misspelt copy of "Performance Settings Form", same code, both enabled) is now disabled, so the form script runs once. |
 
+Added after a read-only look at testerp (16 Dec 2026, 03.50; testerp runs the June version 0.0.1):
+- `after_migrate` now also reconciles Custom DocPerm on **Performance Settings**. testerp has four older rows there
+  (System Manager, HR Manager, HR User with write/create/delete, Employee read). Without this they would stay next to
+  the shipped rows and HR User would keep write access. Expect the migrate line "removed N stale Custom DocPerm row(s)".
+- **Notifications:** on testerp all six Magick Performance notifications are disabled. The fixture has them enabled, so
+  a migrate switches them on, and testerp holds real staff addresses. Decide before migrating testerp: disable them
+  again right after migrate, or accept that test actions on real records notify real people.
+- testerp has an old client script **"KRA and Goal Setup"** (June) that is not in the fixtures. Migrate does not delete
+  it, so it keeps running next to "KRA and Goal Setup default employee". Disable it after migrate if both set the
+  employee.
+
 Before migrating on production, check:
 - **Performance Reminder Daily** is enabled in the fixture. With this release it starts working. It only acts on submitted Performance Settings with a deadline in reach (D-7 to 7 days overdue), but confirm with HR before the first cycle that uses deadlines, or disable it on the site.
 - The Workspace sidebar entry: on v16 the sidebar may need a Workspace Sidebar / Desktop Icon entry for "Magick Performance". Check on testerp that it shows; if not, add one there and export it.
