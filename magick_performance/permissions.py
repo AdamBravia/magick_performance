@@ -59,6 +59,11 @@ def settings_has_permission(doc, ptype=None, user=None, debug=False):
 	user = user or frappe.session.user
 	if _is_hr(user):
 		return True
+	# R11 (pass 3, 2026-12-17): HR User reads the settings of every company, as the list (Permission Query)
+	# shows them; before this the list showed other companies' settings that then refused to open. HR User
+	# has no write right on Performance Settings, and this hook cannot grant one.
+	if "HR User" in frappe.get_roles(user):
+		return True
 	companies = set(frappe.get_all("Employee", filters={"user_id": user}, pluck="company"))
 	return _stored(doc, ["company"]).company in companies
 
