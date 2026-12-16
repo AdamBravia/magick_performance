@@ -1,7 +1,7 @@
 [
  {
   "amend": 0,
-  "cancel": 1,
+  "cancel": 0,
   "create": 0,
   "delete": 0,
   "docstatus": 0,
@@ -12,7 +12,7 @@
   "impersonate": 0,
   "import": 1,
   "mask": 1,
-  "modified": "2026-09-17 18:50:06.209718",
+  "modified": "2026-12-16 23:39:00.000000",
   "name": "mss1ebkbpq",
   "parent": "KRA and Goal Setup",
   "permlevel": 0,
@@ -64,7 +64,7 @@
   "impersonate": 0,
   "import": 1,
   "mask": 1,
-  "modified": "2026-06-05 12:01:51.167233",
+  "modified": "2026-12-16 23:39:00.000000",
   "name": "mssvqd66ua",
   "parent": "KRA and Goal Setup",
   "permlevel": 0,
@@ -74,7 +74,7 @@
   "role": "Employee",
   "select": 1,
   "share": 1,
-  "submit": 1,
+  "submit": 0,
   "write": 1
  },
  {
@@ -194,7 +194,7 @@
   "impersonate": 0,
   "import": 0,
   "mask": 0,
-  "modified": "2026-09-17 18:50:05.314836",
+  "modified": "2026-12-16 23:39:00.000000",
   "name": "hq54un2di7",
   "parent": "Performance Evaluation",
   "permlevel": 0,
@@ -204,7 +204,7 @@
   "role": "Line Manager",
   "select": 0,
   "share": 0,
-  "submit": 1,
+  "submit": 0,
   "write": 1
  },
  {
@@ -220,7 +220,7 @@
   "impersonate": 0,
   "import": 0,
   "mask": 0,
-  "modified": "2026-09-17 18:50:05.345897",
+  "modified": "2026-12-16 23:39:00.000000",
   "name": "hq5urnasnq",
   "parent": "Performance Evaluation",
   "permlevel": 0,
@@ -230,7 +230,7 @@
   "role": "Employee",
   "select": 0,
   "share": 0,
-  "submit": 1,
+  "submit": 0,
   "write": 1
  },
  {
