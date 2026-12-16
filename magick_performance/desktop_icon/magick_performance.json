@@ -1,0 +1,22 @@
+{
+ "app": "magick_performance",
+ "creation": "2026-12-16 23:40:00.000000",
+ "docstatus": 0,
+ "doctype": "Desktop Icon",
+ "hidden": 0,
+ "icon": "tick",
+ "icon_type": "Link",
+ "idx": 0,
+ "label": "Magick Performance",
+ "link_to": "Magick Performance",
+ "link_type": "Workspace Sidebar",
+ "logo_url": null,
+ "modified": "2026-12-16 23:40:00.000000",
+ "modified_by": "Administrator",
+ "name": "Magick Performance",
+ "owner": "Administrator",
+ "parent_icon": null,
+ "restrict_removal": 0,
+ "roles": [],
+ "standard": 1
+}
