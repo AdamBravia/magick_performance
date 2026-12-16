@@ -269,3 +269,8 @@ has_permission = {
     "KRA and Goal Setup": "magick_performance.permissions.kra_has_permission",
     "Performance Settings": "magick_performance.permissions.settings_has_permission",
 }
+
+# claim 8 (2026-12-17): shares and Assign To only to people who may open the record anyway
+doc_events = {
+    "DocShare": {"validate": "magick_performance.permissions.docshare_validate"},
+}

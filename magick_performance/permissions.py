@@ -51,3 +51,27 @@ def settings_has_permission(doc, ptype=None, user=None, debug=False):
 		return True
 	companies = set(frappe.get_all("Employee", filters={"user_id": user}, pluck="company"))
 	return doc.get("company") in companies
+
+def docshare_validate(doc, method=None):
+	"""Claim 8 (2026-12-17): a share or an Assign To opens a record even when the checks above say no
+	(Frappe looks at shares after the permission hooks). So a goal sheet, an evaluation or the settings may
+	only be shared with someone who may open it anyway: HR, the employee, or the employee's line manager
+	(for settings: a user of the same company). Shares with everyone are refused."""
+	checks = {
+		"Performance Evaluation": evaluation_has_permission,
+		"KRA and Goal Setup": kra_has_permission,
+		"Performance Settings": settings_has_permission,
+	}
+	check = checks.get(doc.share_doctype)
+	if not check or not doc.share_name:
+		return
+	if doc.everyone or not doc.user:
+		frappe.throw(frappe._("A {0} cannot be shared with everyone.").format(frappe._(doc.share_doctype)), frappe.PermissionError)
+	target = frappe.get_doc(doc.share_doctype, doc.share_name)
+	if not check(target, user=doc.user):
+		frappe.throw(
+			frappe._("{0} may not see {1} {2}: only HR, the employee and their line manager can.").format(
+				doc.user, frappe._(doc.share_doctype), doc.share_name
+			),
+			frappe.PermissionError,
+		)
