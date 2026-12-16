@@ -261,5 +261,4 @@ fixtures = [
     {"dt": "Property Setter", "filters": [["doc_type", "in", ["KRA and Goal Setup", "Performance Evaluation", "Appraisee"]]]},
     {"dt": "Custom DocPerm", "filters": [["parent", "in", ["KRA and Goal Setup", "Performance Evaluation", "Performance Settings"]]]},
     {"dt": "Report", "filters": [["name", "in", ["Cycle Progress", "Score Distribution", "Manager Queue", "Recommendations"]]]},
-    {"dt": "Workspace", "filters": [["name", "in", ["Magick Performance"]]]},
 ]
