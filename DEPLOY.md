@@ -49,6 +49,22 @@ Added after a read-only look at testerp (16 Dec 2026, 03.50; testerp runs the Ju
   it, so it keeps running next to "KRA and Goal Setup default employee". Disable it after migrate if both set the
   employee.
 
+Local lab test, 16 Dec 2026 (real `bench migrate`, three test users, one full cycle; evidence in
+`claude-hub\out\magick-performance-lokal-2026-12-16\`). Changes made after it, one commit each:
+- Workspace shipped as a module file (a fixture workspace is deleted by v16's orphan sweep in the same migrate).
+- Notifications: the hard-coded sender trialerp@globalmagicko.com removed (falls back to the default outgoing account).
+- B3: HR Manager and System Manager get report, print, e-mail on Performance Evaluation (two reports were refused).
+- F11: no submit for Employee and for Line Manager on evaluations; no cancel for Line Manager on goal sheets.
+- F16: renaming switched off on the three doctypes.
+- B1 (waiting for Adam's yes): records with cycle year before 2026 can be saved only by HR, and an HR save keeps the
+  typed scores. Without it one save turned a typed final 4.0 into 2.67 "Fair".
+- Guard: line manager from the Employee record, rows matched by id, nobody rates their own evaluation.
+- HR User is not HR in this app (waiting for Adam's yes): out of the guard bypass and the reports, read-only on evaluations.
+- B2: per-record permission hook (`permissions.py`): only HR Manager, System Manager, the employee and their line manager.
+- F19: Manager Queue shows a line manager only their own queue.
+- F21/F36: Workspace Sidebar and Desktop Icon files.
+After these, on the lab: the full cycle passes for all three roles; every blocker check passes.
+
 Before migrating on production, check:
 - **Back up the database first, and do not save an existing Performance Evaluation.** Production holds the 2025 results, typed in by hand. Since the September release the server script "Performance Evaluation" recalculates the three totals, the final score and the band from the tables on every save, in every status, and the doctype keeps no change history (`track_changes` is 0). Saving one of the hand-typed records can replace its result for good. Protect those records before this release goes to production.
 - **Performance Reminder Daily** is enabled in the fixture. With this release it starts working. It only acts on submitted Performance Settings with a deadline in reach (D-7 to 7 days overdue), but confirm with HR before the first cycle that uses deadlines, or disable it on the site.
