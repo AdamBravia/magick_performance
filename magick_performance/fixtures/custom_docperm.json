@@ -157,8 +157,8 @@
  },
  {
   "amend": 0,
-  "cancel": 1,
-  "create": 1,
+  "cancel": 0,
+  "create": 0,
   "delete": 0,
   "docstatus": 0,
   "doctype": "Custom DocPerm",
@@ -168,7 +168,7 @@
   "impersonate": 0,
   "import": 0,
   "mask": 0,
-  "modified": "2026-09-17 18:50:05.278864",
+  "modified": "2026-12-16 23:53:00.000000",
   "name": "hq4krg3rmc",
   "parent": "Performance Evaluation",
   "permlevel": 0,
@@ -179,7 +179,7 @@
   "select": 0,
   "share": 0,
   "submit": 0,
-  "write": 1
+  "write": 0
  },
  {
   "amend": 0,

@@ -12,7 +12,7 @@
   "javascript": "frappe.query_reports[\"Cycle Progress\"] = frappe.query_reports[\"Cycle Progress\"] || {};\nfrappe.query_reports[\"Cycle Progress\"].filters = [\n        {\"fieldname\": \"company\", \"label\": \"Company\", \"fieldtype\": \"Link\", \"options\": \"Company\"},\n        {\"fieldname\": \"cycle_year\", \"label\": \"Cycle Year\", \"fieldtype\": \"Int\"}\n    ,\n        {\"fieldname\": \"department\", \"label\": \"Department\", \"fieldtype\": \"Link\", \"options\": \"Department\"}\n    ];",
   "json": null,
   "letter_head": "Arcane Group",
-  "modified": "2026-07-13 10:13:42.947734",
+  "modified": "2026-12-16 23:53:00.000000",
   "module": "Magick Performance",
   "name": "Cycle Progress",
   "prepared_report": 0,
@@ -30,14 +30,6 @@
     "parentfield": "roles",
     "parenttype": "Report",
     "role": "HR Manager"
-   },
-   {
-    "doctype": "Has Role",
-    "name": "tlvcke2gna",
-    "parent": "Cycle Progress",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "HR User"
    },
    {
     "doctype": "Has Role",
@@ -63,7 +55,7 @@
   "javascript": "frappe.query_reports[\"Manager Queue\"] = frappe.query_reports[\"Manager Queue\"] || {};\nfrappe.query_reports[\"Manager Queue\"].filters = [\n        {\"fieldname\": \"company\", \"label\": \"Company\", \"fieldtype\": \"Link\", \"options\": \"Company\"},\n        {\"fieldname\": \"cycle_year\", \"label\": \"Cycle Year\", \"fieldtype\": \"Int\"}\n    ,\n        {\"fieldname\": \"manager\", \"label\": \"Manager\", \"fieldtype\": \"Link\", \"options\": \"User\"}\n    ];",
   "json": null,
   "letter_head": "Arcane Group",
-  "modified": "2026-07-13 10:13:43.056054",
+  "modified": "2026-12-16 23:53:00.000000",
   "module": "Magick Performance",
   "name": "Manager Queue",
   "prepared_report": 0,
@@ -81,14 +73,6 @@
     "parentfield": "roles",
     "parenttype": "Report",
     "role": "HR Manager"
-   },
-   {
-    "doctype": "Has Role",
-    "name": "tlvrp9g90u",
-    "parent": "Manager Queue",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "HR User"
    },
    {
     "doctype": "Has Role",
@@ -122,7 +106,7 @@
   "javascript": "frappe.query_reports[\"Recommendations\"] = frappe.query_reports[\"Recommendations\"] || {};\nfrappe.query_reports[\"Recommendations\"].filters = [\n        {\"fieldname\": \"company\", \"label\": \"Company\", \"fieldtype\": \"Link\", \"options\": \"Company\"},\n        {\"fieldname\": \"cycle_year\", \"label\": \"Cycle Year\", \"fieldtype\": \"Int\"}\n    ];",
   "json": null,
   "letter_head": "Arcane Group",
-  "modified": "2026-07-13 10:13:43.068654",
+  "modified": "2026-12-16 23:53:00.000000",
   "module": "Magick Performance",
   "name": "Recommendations",
   "prepared_report": 0,
@@ -140,14 +124,6 @@
     "parentfield": "roles",
     "parenttype": "Report",
     "role": "HR Manager"
-   },
-   {
-    "doctype": "Has Role",
-    "name": "tlv71fi7gf",
-    "parent": "Recommendations",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "HR User"
    },
    {
     "doctype": "Has Role",
@@ -173,7 +149,7 @@
   "javascript": "frappe.query_reports[\"Score Distribution\"] = frappe.query_reports[\"Score Distribution\"] || {};\nfrappe.query_reports[\"Score Distribution\"].filters = [\n        {\"fieldname\": \"company\", \"label\": \"Company\", \"fieldtype\": \"Link\", \"options\": \"Company\"},\n        {\"fieldname\": \"cycle_year\", \"label\": \"Cycle Year\", \"fieldtype\": \"Int\"}\n    ];",
   "json": null,
   "letter_head": "Arcane Group",
-  "modified": "2026-07-13 10:13:43.047097",
+  "modified": "2026-12-16 23:53:00.000000",
   "module": "Magick Performance",
   "name": "Score Distribution",
   "prepared_report": 0,
@@ -191,14 +167,6 @@
     "parentfield": "roles",
     "parenttype": "Report",
     "role": "HR Manager"
-   },
-   {
-    "doctype": "Has Role",
-    "name": "tlv5i28vi4",
-    "parent": "Score Distribution",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "HR User"
    },
    {
     "doctype": "Has Role",
