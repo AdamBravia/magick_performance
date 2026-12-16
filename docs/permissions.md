@@ -29,9 +29,11 @@ Notes:
   through the API froze the evaluation for the line manager.
 - Nobody except Administrator can cancel or amend an approved goal sheet. Open decision, see "Open decisions".
 - Several rows still carry the "share" right. A share (also the one "Assign To" makes) is allowed only to a
-  person who may open the record anyway (see below). Shares made before this release stay.
+  person who may open the record anyway (see below; tested for goal sheets and Performance Settings; on
+  evaluations no non-HR role has the share right). Shares made before this release stay.
 - After every migrate the app deletes any other Custom DocPerm row on these three documents, so the site ends
-  with exactly this table. The migrate log names each row it removes.
+  with exactly the fixture: this table plus 9 rows at levels 1-3 on Performance Evaluation, which change
+  nothing (no field of these documents has a level above 0). The migrate log names each row it removes.
 
 ## Which records each role sees
 
@@ -68,16 +70,18 @@ Goal sheet (script "KRA and Goal Setup guard", for non-HR users on draft goal sh
 
 Goal sheet approval (script "KRA and Goal Setup approval check", runs on submit): only the employee's line
 manager from the Employee record, never the employee, and only while the sheet is Pending Manager Approval.
-There is no exception for HR, also not for an HR Manager who holds the Line Manager role; only Administrator
-passes. The Approve and Reject buttons are for the role Line Manager, and Frappe does not let anyone press
+There is no exception for HR: an HR Manager who holds the Line Manager role can approve only the goal sheets
+of people who report to them (tested both ways); only Administrator passes always. The Approve and Reject buttons are for the role Line Manager, and Frappe does not let anyone press
 them on a goal sheet they created.
 
 Evaluation (script "Performance Evaluation"):
-- A non-HR user can only start their own evaluation. The goal, self-review and manager-review rows of a new
-  evaluation always come from the goal sheet and the settings; of the rows the employee sends with the first
+- A non-HR user can only start their own evaluation. The goal, self-review and manager-review rows of an
+  evaluation a non-HR user starts always come from the goal sheet and the settings (HR keeps the rows it sends); of the rows the employee sends with the first
   save, only their own progress and self ratings are kept (matched by goal and criterion).
 - For non-HR users: Draft and Revision Requested can be saved only by the employee, Submitted by Employee only
-  by the line manager. Finalized: only HR. HR can save in every state (not their own record).
+  by the line manager. Finalized: only HR. HR can save in every state (not their own record). In the desk the
+  Finalized form is editable for HR Manager only (the workflow allows one role per state); a System Manager
+  without HR Manager can change it only through the API (not tested).
 - For non-HR saves of an existing evaluation the stored rows are the truth: rows added by hand are dropped,
   rows removed by hand come back, and goal names, descriptions, criteria and weights stay as stored. From a
   sent row only the saver's own inputs are taken: the employee's progress and self ratings, or the line
@@ -86,7 +90,8 @@ Evaluation (script "Performance Evaluation"):
   recommendation, reason and adjustment notes are kept when anyone else saves.
 - When an evaluation has no rating rows (it was saved before the settings of its year existed), the rows are
   filled from the settings on the next save.
-- Progress is cut to 0-100 and ratings to 0-1 (0-5 stars) for every saver.
+- Progress is cut to 0-100 and ratings to 0-1 (0-5 stars) for every saver, except on results from before 2026,
+  which keep what HR types.
 - Nobody rates their own evaluation, HR included, also on results from before 2026.
 - The goal sheet and the employee of an existing evaluation cannot be changed (non-HR).
 - Renaming is off on all three documents.
@@ -111,7 +116,8 @@ does not.
 - Cannot: change evaluations or settings, open goal sheets of others, run the four reports, press Blast Email,
   change a Finalized evaluation or a result from before 2026.
 - Tested on the lab with an account that has Employee and HR User only, for Performance Settings (list and
-  opening another company's settings). The rest of the list above follows from the rights table, not from a test.
+  opening another company's settings). The rest of the list above follows from the rights table, not from a
+  test (reports, reading evaluations and the Blast Email refusal were not tried with HR User).
 
 ## Results from before 2026
 

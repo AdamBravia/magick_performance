@@ -56,4 +56,6 @@ commits. One commit each, each migrated and re-tested on the lab.
 | f27ea59 | HR could submit an evaluation through the API, which froze it | no role submits, cancels or amends evaluations | fixtures/custom_docperm.json |
 | 46e3e89 | HR User saw every company's settings in the list but could not open them | HR User opens them (read only) | permissions.py |
 | cf218d7 | Reminder manager mails went to the stored (old) manager; two escalations sent the employee's own text to the manager | mails go to the line manager from the Employee record, with a manager text | fixtures/server_script.json |
-
+| 60cf215 | Cycle Progress showed the line manager stored on the goal sheet | the Line Manager column follows the Employee record | fixtures/report.json |
+| 02bd918 | The reminder still asked for an evaluation on a cancelled goal sheet | only submitted goal sheets get evaluation reminders | fixtures/server_script.json |
+| e1b3421 | The workspace showed Frappe's extra "Custom Documents" / "Custom Reports" cards (F24) | only the workspace's own cards | workspace file |

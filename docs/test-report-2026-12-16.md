@@ -32,7 +32,7 @@ the evidence folder:
 - line manager (Employee, Line Manager);
 - HR (Employee, HR Manager, HR User).
 
-One test company of the demo data; test cycles 2031-2041 and test records shaped like the 2025 results;
+One test company of the demo data; test cycles 2031-2065 (2042-2065 in pass 3) and test records shaped like the 2025 results;
 every appraisee a test user.
 
 ## Checks, before and after the fixes
@@ -68,7 +68,7 @@ every appraisee a test user.
 | Reminder run twice the same day | second mail sent | no second mail |
 | HR cancels an approved goal sheet | refused | refused (open point) |
 
-Not tested: an account with HR User only; the forms in a browser (the two client-script fixes were only
+Not tested: an account with HR User only (pass 3 tried one with Employee and HR User, for Performance Settings only); the forms in a browser (the two client-script fixes were only
 syntax-checked); reports for an HR account with User Permissions; the trial site.
 
 ## Findings of the review (F01-F36)
@@ -93,10 +93,10 @@ syntax-checked); reports for an HR account with User Permissions; the trial site
 | F17 old and new rows side by side during migrate | settled: no error |
 | F19 Manager Queue and HR User on reports | fixed: 4658aa8, c2c5faa |
 | F20 "re-run blast" wording | fixed: 59ddfc9 |
-| F21 / F36 no sidebar or desktop entry | fixed: 755dcd8 (synced and kept by migrate; not looked at in a browser) |
+| F21 / F36 no sidebar or desktop entry | fixed: 755dcd8 (the sidebar was seen in a browser in pass 3; the desktop icon was not looked at) |
 | F22 reports under User Permissions | open: needs the real HR account; the test HR user was limited by a Company User Permission that HRMS made |
 | F23 cancelled goal sheets shown as Approved | fixed: 415b5fa |
-| F24 extra cards on the workspace | refuted in the review |
+| F24 extra cards on the workspace | refuted in the review from the code, but the pass 3 screens showed the cards; fixed: e1b3421 (hide_custom 1) |
 | F27 production checklist | DEPLOY.md steps |
 | F28 reminder mails real staff on a trial site | fixed: 15d97fe, de502a6 (off unless the site switch is set; waiting for Adam's yes) |
 | F29 smoke test | DEPLOY.md steps |
@@ -132,7 +132,7 @@ trial-cluster sender address and a migrate restored it on every site (b37e357).
 | 16 sender is the site's default account | expected | check on the trial site before migrate |
 | 17 sidebar entry shown to every desk user | refuted in pass 3: a desk user without any app role sees neither the sidebar nor the icon (v16 shows the icon only when the user can see an item of the sidebar) | no change |
 
-## Mails produced (all sent to Adam's own mailbox)
+## Mails produced (sent to Adam's own mailbox in passes 1 and 2; pass 3 only queued and rolled back)
 
 | Subject | Trigger | Receives |
 |---|---|---|
@@ -148,16 +148,20 @@ trial-cluster sender address and a migrate restored it on every site (b37e357).
 | [Action needed] Approve KRA & Goal Setup of {employee} - due in N day(s) | daily reminder | line manager |
 | [Action needed] Review evaluation of {employee} - due in N day(s) | daily reminder | line manager |
 | [Escalation] {employee} - KRA & Goal Setup OVERDUE by N day(s) | daily reminder, employee overdue | line manager |
+| [Escalation] {employee} - Performance Evaluation OVERDUE by N day(s) ("has not started" or "has not sent") | daily reminder, evaluation overdue | line manager (pass 3: queued only) |
 
 15 mails were sent in total (9 in the first pass, 6 in the second; 5 repeats were deleted unsent), all through the
-default account, none with Cc or Bcc. The HTML of every mail is in the evidence folder; no samples are kept in
+default account, none with Cc or Bcc. Some texts were never sent, only queued in pass 3 inside a transaction that was
+rolled back (p3-reminder-all.json in the evidence folder): both Performance Evaluation escalations, the reminder
+for a rejected goal sheet, the reminder for a Revision Requested evaluation, and "due TODAY". The pass 3 run
+showed their recipients (the line manager from the Employee record, after a re-organisation) and texts. The HTML of every mail is in the evidence folder; no samples are kept in
 this repository because they carry the test addresses.
 
 ## Screenshots
 
 Taken in pass 3 (see below and `docs/how-it-works.md`, section Screens).
 
-## Pass 3 (17 Dec 2026, from 01:25)
+## Pass 3 (17 Dec 2026, 01:25-02:30)
 
 Same lab, same six containers (frontend on 127.0.0.1:18080 only), same three test accounts. Every fix: one
 commit, a real `bench migrate`, then the baseline checks and the pass 3 checks again. Each pass 3 check runs in
@@ -177,7 +181,7 @@ four reports for HR) unchanged.
 | 8 HR shares with / assigns to the line manager | allowed | still allowed |
 | 9 HR cancels an approved goal sheet | refused | unchanged (open decision). Tried with the right given for the test only: cancel works, but amend fails ("Workflow State transition not allowed from Draft to Approved") and the evaluation stays linked to the cancelled sheet |
 | 14 employee moved to another manager | the former manager's queue showed 2 items they could not open | 0 items |
-| 17 sidebar for a desk user without app roles | hidden | hidden (refuted) |
+| 17 sidebar for a desk user without app roles | no result (the first run of the test failed on an import) | hidden (refuted) |
 
 ### Second independent check (a fresh reviewer, given the pass 2 diff 2abe851..aaaff5d and the rules)
 
@@ -216,8 +220,8 @@ Text points of the same review (docs and DEPLOY.md out of date) are corrected in
 
 The reminder was run once with the switch on, inside a transaction that was rolled back, after moving the test
 employee to another manager: the "[Escalation] ... Performance Evaluation OVERDUE by 1 day(s)" mail was queued
-for the new manager, with the manager text. 22 mails were queued by that run (the lab has other cycles) and none
-was sent: there is no queue worker on the lab and the rollback removed them. The switch was back off afterwards
+for the new manager, with the manager text. The run also queued mails for the lab's other cycles; none was sent:
+there is no queue worker on the lab and the rollback removed them. The switch was back off afterwards
 and no unsent mail was left. No mail was sent in pass 3.
 
 ### Screenshots
@@ -225,3 +229,29 @@ and no unsent mail was left. No mail was sent in pass 3.
 Taken with a headless Edge (no window) as the three test accounts, after the fixes. The originals (with the
 test mail addresses) are in the evidence folder; the copies in `docs/screens/` hide every mail address on screen.
 
+### Last critic (a fresh reader given the repository, the docs and the evidence folder)
+
+It found 22 points: checks not re-run after a fix, mail and role paths never run, and docs lines without proof.
+What became of them:
+
+| Point | What was done | Result |
+|---|---|---|
+| Blast cycle and the full revision loop not run at HEAD | full cycle from Blast Email at HEAD (p3c-final2.json): employee refused on Blast, HR blast makes the draft owned by the employee, send, approve, start, self review, revision, resubmit, finalize | all as wanted; final 4.17 "Exceeds Expectations"; the 2063 cycle's mails went to the employee and the line manager only (queued, rolled back) |
+| Older guard checks not re-run after cd82763 | claims.py again (claims-check-p3-final.json); employee child-row write (F06); employee edits a Finalized evaluation | refused or kept; the child-row write leaves the rating at 0 |
+| HR changes a Finalized evaluation | tried | saved, scores unchanged |
+| Reminder texts and manager recipients after cf218d7 | one run with seven cycles (p3-reminder-all-final2.json) | every manager mail went to the new manager, none to the former one; texts "due TODAY", "it was rejected", "revision was requested", "has not completed", "has not sent" all produced |
+| Reminder on a cancelled goal sheet | fixed 02bd918 | no mail |
+| Cycle Progress shows the stored manager | fixed 60cf215 | shows the new manager after a re-org |
+| F24 extra cards visible on the screens | fixed e1b3421 | gone (new screens) |
+| Sharing tried only for goal sheets | Administrator shares settings of another company with a non-HR employee (p3-share-settings.json) | refused; settings of the user's own company allowed |
+| F14 not re-run after af20dd1 | tried | own company yes, other company no |
+| New manager's side of Manager Queue | an item of another team moved to the test manager | in their queue and opens |
+| HR Manager who is the Reports To approves | tried | approved (they are the line manager) |
+| Goal sheet without a line manager | tried | refused ("no line manager user") |
+| Reminder switch command in DEPLOY.md | run on the lab with bench execute | read 0, set 1, read 1, set 0 |
+| Deploy check that every Reports To can approve | added to DEPLOY.md A6 | - |
+| Wording (F32, sidebar, HR User, levels 1-3, System Manager on Finalized, test years, claim 17 "before", the mail table) | corrected | - |
+
+Still open after this: who may approve (decision), who may cancel and amend a goal sheet (decision), the reminder
+switch (decision); a System Manager without HR Manager on a Finalized form, HR-User-only reports, the desktop
+icon and the two client-script changes in a browser, F22 and F32 (trial site only).
