@@ -65,6 +65,16 @@ Local lab test, 16 Dec 2026 (real `bench migrate`, three test users, one full cy
 - F21/F36: Workspace Sidebar and Desktop Icon files.
 After these, on the lab: the full cycle passes for all three roles; every blocker check passes.
 
+Pass 2 on the local lab (17 Dec 2026, 00:00-00:25), one commit each, each migrated and re-tested:
+F23, F20, F08, F15, F14, F28 (reminder runs only when the site default `magick_performance_reminders` is 1 -
+WAITING FOR ADAM'S YES; to switch it on: `bench --site <site> execute frappe.db.set_default --args "['magick_performance_reminders', '1']"`),
+F35, F34; and from an independent check: no self-approval on the Line Manager steps plus a Before Submit check on
+goal sheets (a manager could approve their own), and a tighter evaluation guard (own evaluation only, no re-linking,
+pre-2026 cut-off read from the database, who saves in which state, no added rows, progression 0-100, the manager
+keeps the employee's own inputs). Still open, see the lab LOG.md: HR cannot cancel/amend an approved goal sheet
+(decision), header fields re-fetched on an HR save of a 2025 record, sharing gets past the per-record hook
+(share=0 on KRA rows), HR-User-only accounts untested, employees cannot open records others created for them.
+
 Before migrating on production, check:
 - **Back up the database first, and do not save an existing Performance Evaluation.** Production holds the 2025 results, typed in by hand. Since the September release the server script "Performance Evaluation" recalculates the three totals, the final score and the band from the tables on every save, in every status, and the doctype keeps no change history (`track_changes` is 0). Saving one of the hand-typed records can replace its result for good. Protect those records before this release goes to production.
 - **Performance Reminder Daily** is enabled in the fixture. With this release it starts working. It only acts on submitted Performance Settings with a deadline in reach (D-7 to 7 days overdue), but confirm with HR before the first cycle that uses deadlines, or disable it on the site.
