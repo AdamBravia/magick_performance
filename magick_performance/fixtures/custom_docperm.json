@@ -104,8 +104,8 @@
   "write": 1
  },
  {
-  "amend": 1,
-  "cancel": 1,
+  "amend": 0,
+  "cancel": 0,
   "create": 1,
   "delete": 1,
   "docstatus": 0,
@@ -116,7 +116,7 @@
   "impersonate": 0,
   "import": 0,
   "mask": 0,
-  "modified": "2026-12-16 23:37:00.000000",
+  "modified": "2026-12-17 03:50:00.000000",
   "name": "hq3u5pns1j",
   "parent": "Performance Evaluation",
   "permlevel": 0,
@@ -126,12 +126,12 @@
   "role": "System Manager",
   "select": 0,
   "share": 0,
-  "submit": 1,
+  "submit": 0,
   "write": 1
  },
  {
-  "amend": 1,
-  "cancel": 1,
+  "amend": 0,
+  "cancel": 0,
   "create": 1,
   "delete": 1,
   "docstatus": 0,
@@ -142,7 +142,7 @@
   "impersonate": 0,
   "import": 0,
   "mask": 0,
-  "modified": "2026-12-16 23:37:00.000000",
+  "modified": "2026-12-17 03:50:00.000000",
   "name": "hq4d4m8hlr",
   "parent": "Performance Evaluation",
   "permlevel": 0,
@@ -152,7 +152,7 @@
   "role": "HR Manager",
   "select": 0,
   "share": 0,
-  "submit": 1,
+  "submit": 0,
   "write": 1
  },
  {
