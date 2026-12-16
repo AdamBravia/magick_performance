@@ -116,21 +116,21 @@ trial-cluster sender address and a migrate restored it on every site (b37e357).
 |---|---|---|
 | 1 line manager approves own goal sheet | held | fixed: d101157, 6f89ff7 |
 | 2 employee starts a colleague's evaluation | held | fixed: 326a527 |
-| 3 re-link escapes the pre-2026 rule | held | fixed: 326a527 (the refusal message shows the newer year; cosmetic, open) |
-| 4 HR save re-copies Employee fields on 2025 records | not tried | open |
+| 3 re-link escapes the pre-2026 rule | held | fixed: 326a527; message names the stored year since 5372810 (pass 3) |
+| 4 HR save re-copies Employee fields on 2025 records | held in pass 3 | fixed: 4e11e54 |
 | 5 manager changes employee inputs | held | fixed: 326a527 |
 | 6 employee edits after submitting | held | fixed: 326a527 |
 | 7 extra rows and progress over 100 | held | fixed: 326a527 |
-| 8 sharing gets past the per-record check | not tried | open |
-| 9 nobody but Administrator cancels an approved goal sheet | held | open: needs a decision (give HR Manager cancel and amend?) |
+| 8 sharing gets past the per-record check | held in pass 3 | fixed: 59fb0e0 |
+| 9 nobody but Administrator cancels an approved goal sheet | held | open: needs a decision (pass 3 showed the right alone is not enough; see permissions.md) |
 | 10 HR User loses access | known | decided by Adam |
 | 11 employees cannot see records others made for them | by design | open, written in permissions.md |
 | 12 the check trusts sent values | covered for creation | partly open |
 | 13 cost of the per-record check | about 3 lookups per single record; lists not affected | noted |
-| 14 Manager Queue and the check use different manager sources after a re-org | not tried | open |
-| 15 pre-2026 branch skips the self-rating rule | not tried | open |
+| 14 Manager Queue and the check use different manager sources after a re-org | held in pass 3 | fixed: b2c72b0 |
+| 15 pre-2026 branch skips the self-rating rule | held in pass 3 | fixed: 6763a7e |
 | 16 sender is the site's default account | expected | check on the trial site before migrate |
-| 17 sidebar entry shown to every desk user | not tried | open, minor |
+| 17 sidebar entry shown to every desk user | refuted in pass 3: a desk user without any app role sees neither the sidebar nor the icon (v16 shows the icon only when the user can see an item of the sidebar) | no change |
 
 ## Mails produced (all sent to Adam's own mailbox)
 
@@ -155,4 +155,73 @@ this repository because they carry the test addresses.
 
 ## Screenshots
 
-Not taken (the plan limit did not leave room for a browser session per test user).
+Taken in pass 3 (see below and `docs/how-it-works.md`, section Screens).
+
+## Pass 3 (17 Dec 2026, from 01:25)
+
+Same lab, same six containers (frontend on 127.0.0.1:18080 only), same three test accounts. Every fix: one
+commit, a real `bench migrate`, then the baseline checks and the pass 3 checks again. Each pass 3 check runs in
+its own transaction and is rolled back, so the lab data does not change. Final re-test at cf218d7: every check
+below as wanted; the baseline (full cycle Finalized 4.33 "Exceeds Expectations", B1, B2, F07, F11, F16, F19, the
+four reports for HR) unchanged.
+
+### Open points of the first independent check
+
+| Point | Before the fix | After |
+|---|---|---|
+| 3 message | "The 2032 results ..." on a 2025 record | "The 2025 results were typed in by HR. Only HR can change them." |
+| 4 HR save of a 2025 record after the Employee record changed | employee name, department, designation, reports to, line manager user and name took today's values | nothing in the header changes; HR's typed edit (final score) is kept |
+| 4b HR re-links a 2025 record to a newer goal sheet | goal sheet and cycle year moved to 2032 | both stay 2025 |
+| 15 HR changes their own 2025 result | saved: 5.0 "Outstanding" | refused |
+| 8 line manager shares a goal sheet with an unrelated user | the user could read and write it | refused |
+| 8 HR shares with / assigns to the line manager | allowed | still allowed |
+| 9 HR cancels an approved goal sheet | refused | unchanged (open decision). Tried with the right given for the test only: cancel works, but amend fails ("Workflow State transition not allowed from Draft to Approved") and the evaluation stays linked to the cancelled sheet |
+| 14 employee moved to another manager | the former manager's queue showed 2 items they could not open | 0 items |
+| 17 sidebar for a desk user without app roles | hidden | hidden (refuted) |
+
+### Second independent check (a fresh reviewer, given the pass 2 diff 2abe851..aaaff5d and the rules)
+
+16 claims. Tried on the lab:
+
+| Claim | On the lab before | Now |
+|---|---|---|
+| R1 rows sent with a new evaluation are kept | held: weight 1000, final score 175 "Outstanding" | fixed cd82763: rows from the goal sheet and settings; the employee's own first inputs kept (progress 70, rating 0.6) |
+| R2 HR Manager with the Line Manager role approves any goal sheet, or submits their own Draft | held (both Approved) | fixed e96d6e6: refused |
+| R3a line manager sends a reportee's Draft and approves it | held | fixed 7091ec5: refused |
+| R3b employee creates a goal sheet for a colleague | held | fixed 7091ec5: refused |
+| R3c line manager creates, sends and approves a reportee's goal sheet | held | fixed 7091ec5: refused |
+| R3d employee edits goals while pending | refused already | refused |
+| R3e normal path send / reject with reason / revise / approve | - | works; the rejection kept the goals as sent |
+| R4 approve through the API with weight 400 | refused already (the weight script also runs on submit) | refuted |
+| R5 line manager of another team sets employee_user to themselves | held: saved, whole sheet returned | fixed af20dd1: refused |
+| R6a line manager re-weights goal and manager rows | held: final 17.67 | fixed cd82763: weights stay, final 4.33 |
+| R6b line manager deletes the self-review rows | held: self score 0 | fixed cd82763: rows come back |
+| R6c line manager overwrites the employee's reflections and goal text | held | fixed cd82763: kept |
+| R6d employee deletes the manager rows in Revision Requested | held | fixed cd82763: rows come back |
+| R6e manager rating 2 through the API | held: manager score 10, final 6.0 | fixed cd82763: cut to 1 before scoring, final 4.33 |
+| R7 HR submits their own evaluation | held: docstatus 1 (values recalculated, but the record froze) | fixed f27ea59: refused |
+| R8 pre-2026 holes | same as points 4 and 15 | fixed (4e11e54, 6763a7e) |
+| R9 sharing | same as point 8 | fixed 59fb0e0 |
+| R10 evaluation made before its settings existed never gets rating rows | held: 0 rows after the settings came | fixed cd82763: 5 and 5 rows |
+| R11 HR User: list shows other companies' settings that then refuse to open | held | fixed 46e3e89: opens (read only) |
+| R12 reminder and queue use the stored manager after a re-org | held (queue: point 14) | fixed b2c72b0 and cf218d7: the escalation went to the new manager |
+| R13 cancelled goal sheet still "Approved" | evaluation from a cancelled sheet and a second evaluation on one sheet: both refused by Frappe already | rest open with point 9 |
+| R14 escalations send the employee's text to the manager | held | fixed cf218d7: manager text |
+| R15 pre-2026 message | same as point 3 | fixed 5372810 |
+| R16 child rows of other people through the list API | refuted: an employee gets only their own rows (Appraisee: own company only) | no change |
+
+Text points of the same review (docs and DEPLOY.md out of date) are corrected in this pass.
+
+### Reminder after a re-organisation
+
+The reminder was run once with the switch on, inside a transaction that was rolled back, after moving the test
+employee to another manager: the "[Escalation] ... Performance Evaluation OVERDUE by 1 day(s)" mail was queued
+for the new manager, with the manager text. 22 mails were queued by that run (the lab has other cycles) and none
+was sent: there is no queue worker on the lab and the rollback removed them. The switch was back off afterwards
+and no unsent mail was left. No mail was sent in pass 3.
+
+### Screenshots
+
+Taken with a headless Edge (no window) as the three test accounts, after the fixes. The originals (with the
+test mail addresses) are in the evidence folder; the copies in `docs/screens/` hide every mail address on screen.
+

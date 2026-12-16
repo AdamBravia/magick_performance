@@ -29,7 +29,7 @@ Builds on the 2026-09-17 release. It was tested on the local lab on 16-17 Dec 20
 
 | Area | Change |
 |---|---|
-| Reports | New fixture `report.json`: Script Reports **Cycle Progress**, **Score Distribution**, **Manager Queue**, **Recommendations** (built in the lab on 13 Jul 2026, taken from the lab database backup of 5 Oct 2026). Roles: HR User, HR Manager, System Manager; Manager Queue also Line Manager. |
+| Reports | New fixture `report.json`: Script Reports **Cycle Progress**, **Score Distribution**, **Manager Queue**, **Recommendations** (built in the lab on 13 Jul 2026, taken from the lab database backup of 5 Oct 2026). Roles: HR Manager, System Manager (HR User was removed in c2c5faa); Manager Queue also Line Manager. |
 | Workspace | Standard workspace file `magick_performance/workspace/magick_performance/magick_performance.json` (not a fixture: on v16 `bench migrate` deletes every public workspace that has an app but no JSON file in that app, so a fixture workspace is created and deleted in the same migrate; seen on the local lab 16 Dec 2026): public Workspace **Magick Performance** (cards Reports, Documents, Setup). In the lab it was called "Performance", but HRMS ships its own standard Workspace "Performance", so the lab copy had overwritten it. Renamed so the two do not fight on migrate. Report links now open as query reports. |
 | Performance Settings | New field `evaluation_deadline` (Date, editable after submit). The daily reminder script already reads it; without the field that script fails every day. |
 | Performance Settings | Custom DocPerm rows now shipped (the 2026-09-17 notes promised Employee/Line Manager read access, but the rows were not in the fixture and `hooks.py` did not export them). Same five rows as the lab: HR Manager, HR User, System Manager, Employee (read), Line Manager (read). |
@@ -74,10 +74,26 @@ pre-2026 cut-off read from the database, who saves in which state, no added rows
 keeps the employee's own inputs). Still open, see the lab LOG.md: HR cannot cancel/amend an approved goal sheet
 (decision), header fields re-fetched on an HR save of a 2025 record, sharing gets past the per-record hook
 (share=0 on KRA rows), HR-User-only accounts untested, employees cannot open records others created for them.
+(Pass 3 closed the header, sharing and HR User points; see below.)
+
+Pass 3 on the local lab (17 Dec 2026), one commit each, each migrated and re-tested (docs/changes.md lists them):
+- Pre-2026 results: HR cannot change their own; an HR save keeps the stored header (name, department, manager,
+  year, goal sheet); the refusal names the stored year.
+- Shares and Assign To only to people who may open the record (DocShare validate hook in `hooks.py`).
+- Manager Queue and the reminder's manager mails follow Reports To on the Employee record; the escalations have a
+  manager text.
+- Goal sheets: new Before Save script "KRA and Goal Setup guard" (own goal sheet only; Draft/Rejected saved by the
+  employee, Pending by the line manager with the goals unchanged); the approval check has no HR exception any more.
+- The per-record check reads the employee and creator from the database.
+- Evaluations: rows of a new evaluation always from the goal sheet and settings; on non-HR saves the stored rows
+  are the truth and only the saver's own inputs are taken; ratings 0-1; no role can submit, cancel or amend.
+- HR User can open the Performance Settings of every company (read only).
+Still open: who may approve a goal sheet (only the line manager today), who may cancel and amend one (only
+Administrator), the reminder switch (off by default). All three wait for Adam.
 
 Before migrating on production, check:
-- **Back up the database first, and do not save an existing Performance Evaluation.** Production holds the 2025 results, typed in by hand. Since the September release the server script "Performance Evaluation" recalculates the three totals, the final score and the band from the tables on every save, in every status, and the doctype keeps no change history (`track_changes` is 0). Saving one of the hand-typed records can replace its result for good. Protect those records before this release goes to production.
-- **Performance Reminder Daily** is enabled in the fixture. With this release it starts working. It only acts on submitted Performance Settings with a deadline in reach (D-7 to 7 days overdue), but confirm with HR before the first cycle that uses deadlines, or disable it on the site.
+- **Back up the database first, and do not save an existing Performance Evaluation to test.** Production holds the 2025 results, typed in by hand, and the doctype keeps no change history (`track_changes` is 0). Production still runs the June version, whose script recalculates the scores on every save; until this release is on production, a save there can replace a typed result for good. With this release, records with a cycle year before 2026 are saved only by HR and keep their typed values and header; every other evaluation is still recalculated on save.
+- **Performance Reminder Daily** is enabled in the fixture, but it does nothing unless the site default `magick_performance_reminders` is 1 (off by default; see step B7). When on, it acts on submitted Performance Settings with a deadline in reach (D-7 to 7 days overdue).
 - The Workspace sidebar entry: on v16 the sidebar may need a Workspace Sidebar / Desktop Icon entry for "Magick Performance". Check on testerp that it shows; if not, add one there and export it.
 
 ## Steps
@@ -92,7 +108,9 @@ Documentation: `docs/how-it-works.md`, `docs/permissions.md`, `docs/changes.md`,
    - Server Scripts and Client Scripts of module Magick Performance, and the six notifications with their Enabled flag;
    - the roles of the accounts HR uses (HR Manager? HR User only?);
    - the site's default outgoing mail account;
-   - DocShare rows on KRA and Goal Setup and Performance Evaluation.
+   - DocShare rows on KRA and Goal Setup, Performance Evaluation and Performance Settings (shares made before
+     this release stay; remove the ones given to people outside HR, the employee and the line manager);
+   - the number of evaluations with docstatus 1 (expected 0: after this release no role can cancel them).
 3. **Mail safety:** the trial site holds real staff addresses. Before the migrate, decide: mute outgoing mail on
    the site, or test only with a cycle whose appraisees are test accounts. The reminder stays off unless the site
    switch is set (step B7).
@@ -103,7 +121,7 @@ Documentation: `docs/how-it-works.md`, `docs/permissions.md`, `docs/changes.md`,
    `fixtures/custom_docperm.json`.
 6. **Checks after the migrate** (expected result in brackets):
    - Custom DocPerm on the three documents equals `fixtures/custom_docperm.json` [23 rows; the 14 level-0 rows are listed in `docs/permissions.md`];
-   - 9 Server Scripts of the module, 11 Client Scripts, "Perfomance Settings" disabled;
+   - 10 Server Scripts of the module, 11 Client Scripts, "Perfomance Settings" and "Rating Criteria Auto" disabled;
    - Performance Settings has the field Evaluation Deadline;
    - the six notifications: Enabled flag as before (F32: not known whether a migrate changes it; check here);
    - Magick Performance shows in the sidebar and on the desktop (not checked in a browser so far);

@@ -33,6 +33,27 @@ Below: every change of pull request 2 (branch `fix/2026-12-16-reports-workspace`
 | 15d97fe, de502a6 | The reminder would mail real staff on any site after a migrate | it runs only where the site switch is on (waiting for Adam's yes) | fixtures/server_script.json |
 | d636654 | Opening a goal sheet changed how Employee links look everywhere in the desk | only on the two Magick Performance forms | fixtures/client_script.json |
 | 60de662 | The evaluation form loaded the goal sheet on every edit, and its weight rule differed from the server | no extra loading; same rule as the server | fixtures/client_script.json |
-| d101157, 6f89ff7 | A line manager could approve their own goal sheet | only the employee's line manager or HR approves | fixtures/workflow.json, server_script.json (new script "KRA and Goal Setup approval check") |
+| d101157, 6f89ff7 | A line manager could approve their own goal sheet | only the employee's line manager approves (the HR exception was removed in pass 3, e96d6e6) | fixtures/workflow.json, server_script.json (new script "KRA and Goal Setup approval check") |
 | 326a527 | An employee could start a colleague's evaluation; the pre-2026 rule could be escaped by re-linking; the manager could change the employee's own ratings; the employee could edit after submitting; extra rows could push the score over 5 | all refused or kept | fixtures/server_script.json |
 | 2abe851, 44f4732, 473099e (deploy notes) | Deploy notes after the lab test | - | DEPLOY.md, server_script.json comments |
+
+### Pass 3 on the local lab (17 Dec 2026)
+
+Open points of the first independent check, then the claims of a second independent check of the pass 2
+commits. One commit each, each migrated and re-tested on the lab.
+
+| Commit | What was wrong | What a user notices now | Files |
+|---|---|---|---|
+| 5372810 | The pre-2026 refusal named the newer year after a re-link | the message names the stored year | fixtures/server_script.json |
+| 6763a7e | HR could change their own 2025 result | refused, also for HR | fixtures/server_script.json |
+| 4e11e54 | An HR save of a 2025 result took today's name, department, manager from the Employee record; an HR re-link moved it to a newer year | the header stays as stored | fixtures/server_script.json |
+| 59fb0e0 | A share opened a record past the per-record check (a line manager could share a goal sheet with anyone) | shares and Assign To only to people who may open the record | permissions.py, hooks.py |
+| b2c72b0 | After a re-org Manager Queue showed items to the former manager | the queue follows Reports To on the Employee record | fixtures/report.json |
+| e96d6e6 | An HR Manager with the Line Manager role could approve any goal sheet, or submit their own Draft | only the employee's line manager approves | fixtures/server_script.json |
+| 7091ec5 | Anyone could make a goal sheet for a colleague; a line manager could send a reportee's Draft and approve it | you start only your own goal sheet; Draft/Rejected saved by the employee, Pending by the line manager, goals unchanged while pending | fixtures/server_script.json (new script "KRA and Goal Setup guard") |
+| af20dd1 | A line manager of another team could set employee_user to themselves and save a goal sheet | the per-record check reads the stored employee and creator | permissions.py |
+| cd82763 | Rows sent with a new evaluation were kept (final score 175); the line manager could re-weight or delete rows and overwrite reflections; the employee could delete the manager's rows; a rating of 2 counted double; evaluations made before the settings existed never got rating rows | rows come from the goal sheet and settings; stored rows stay; only the saver's own inputs are taken; ratings 0-1 | fixtures/server_script.json |
+| f27ea59 | HR could submit an evaluation through the API, which froze it | no role submits, cancels or amends evaluations | fixtures/custom_docperm.json |
+| 46e3e89 | HR User saw every company's settings in the list but could not open them | HR User opens them (read only) | permissions.py |
+| cf218d7 | Reminder manager mails went to the stored (old) manager; two escalations sent the employee's own text to the manager | mails go to the line manager from the Employee record, with a manager text | fixtures/server_script.json |
+
