@@ -262,3 +262,9 @@ fixtures = [
     {"dt": "Custom DocPerm", "filters": [["parent", "in", ["KRA and Goal Setup", "Performance Evaluation", "Performance Settings"]]]},
     {"dt": "Report", "filters": [["name", "in", ["Cycle Progress", "Score Distribution", "Manager Queue", "Recommendations"]]]},
 ]
+
+# Per-record checks (B2, 2026-12-16): deny-only, see permissions.py
+has_permission = {
+    "Performance Evaluation": "magick_performance.permissions.evaluation_has_permission",
+    "KRA and Goal Setup": "magick_performance.permissions.kra_has_permission",
+}
