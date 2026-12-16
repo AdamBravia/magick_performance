@@ -38,10 +38,12 @@ def reconcile_custom_docperms():
 	stale = frappe.get_all(
 		"Custom DocPerm",
 		filters={"parent": ["in", APP_DOCTYPES], "name": ["not in", list(shipped)]},
-		pluck="name",
+		fields=["name", "parent", "role", "permlevel"],
 	)
-	for name in stale:
-		frappe.delete_doc("Custom DocPerm", name, ignore_permissions=True, force=True)
+	for row in stale:
+		# F15 (2026-12-16): say which rows go, not only how many
+		print(f"magick_performance: removing Custom DocPerm {row.name}: {row.parent} / {row.role} / level {row.permlevel}")
+		frappe.delete_doc("Custom DocPerm", row.name, ignore_permissions=True, force=True)
 	if stale:
 		for dt in APP_DOCTYPES:
 			frappe.clear_cache(doctype=dt)
