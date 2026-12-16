@@ -56,10 +56,10 @@ Local lab test, 16 Dec 2026 (real `bench migrate`, three test users, one full cy
 - B3: HR Manager and System Manager get report, print, e-mail on Performance Evaluation (two reports were refused).
 - F11: no submit for Employee and for Line Manager on evaluations; no cancel for Line Manager on goal sheets.
 - F16: renaming switched off on the three doctypes.
-- B1 (waiting for Adam's yes): records with cycle year before 2026 can be saved only by HR, and an HR save keeps the
+- B1 (approved by Adam on 16 Dec 2026): records with cycle year before 2026 can be saved only by HR, and an HR save keeps the
   typed scores. Without it one save turned a typed final 4.0 into 2.67 "Fair".
 - Guard: line manager from the Employee record, rows matched by id, nobody rates their own evaluation.
-- HR User is not HR in this app (waiting for Adam's yes): out of the guard bypass and the reports, read-only on evaluations.
+- HR User is not HR in this app (approved by Adam on 16 Dec 2026): out of the guard bypass and the reports, read-only on evaluations.
 - B2: per-record permission hook (`permissions.py`): only HR Manager, System Manager, the employee and their line manager.
 - F19: Manager Queue shows a line manager only their own queue.
 - F21/F36: Workspace Sidebar and Desktop Icon files.
