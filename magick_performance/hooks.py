@@ -267,4 +267,5 @@ fixtures = [
 has_permission = {
     "Performance Evaluation": "magick_performance.permissions.evaluation_has_permission",
     "KRA and Goal Setup": "magick_performance.permissions.kra_has_permission",
+    "Performance Settings": "magick_performance.permissions.settings_has_permission",
 }

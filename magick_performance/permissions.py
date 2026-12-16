@@ -41,3 +41,13 @@ def evaluation_has_permission(doc, ptype=None, user=None, debug=False):
 
 def kra_has_permission(doc, ptype=None, user=None, debug=False):
 	return _allowed(doc, user)
+
+
+def settings_has_permission(doc, ptype=None, user=None, debug=False):
+	"""F14 (2026-12-16): a non-HR user may open only the Performance Settings of their own company
+	(the appraisee list names everyone in the cycle)."""
+	user = user or frappe.session.user
+	if _is_hr(user):
+		return True
+	companies = set(frappe.get_all("Employee", filters={"user_id": user}, pluck="company"))
+	return doc.get("company") in companies
