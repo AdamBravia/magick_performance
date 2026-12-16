@@ -25,7 +25,7 @@ What changes on the site after `bench migrate`:
 
 ## Release 2026-12-16 (branch `fix/2026-12-16-reports-workspace`)
 
-Builds on the 2026-09-17 release. Nothing in it has been run on a Frappe site yet: test it on testerp first.
+Builds on the 2026-09-17 release. It was tested on the local lab on 16-17 Dec 2026 (docs/test-report-2026-12-16.md), not yet on testerp: test it there first.
 
 | Area | Change |
 |---|---|
@@ -82,20 +82,60 @@ Before migrating on production, check:
 
 ## Steps
 
-1. Build the image from this commit (the app folder replaces the previous one in `apps/magick_performance`).
-2. Roll out; wait until all pods run the new image.
-3. Once: `bench --site <site> migrate`. Watch for the line
-   `magick_performance: removed N stale Custom DocPerm row(s)` — N > 0 is expected on a site that had
-   the old permissions.
-4. `bench --site <site> clear-cache`.
-5. Smoke test as an Employee (not System Manager): open Performance → KRA and Goal Setup → New; the
-   Employee is pre-filled and no "Insufficient Permission for Performance Settings" appears. For the
-   scoring check use a Performance Evaluation made for this test and Save it: scores are on a 0–5 scale
-   and the band is filled. Never do this with an existing evaluation on production: the save
-   recalculates its scores (see "Before migrating on production").
+Documentation: `docs/how-it-works.md`, `docs/permissions.md`, `docs/changes.md`, `docs/test-report-2026-12-16.md`.
+
+### A. Trial site first (testerp)
+
+1. **Backup:** `bench --site <site> backup` and copy the database file off the cluster. Write down its path.
+2. **List what is there now** (read only), and keep the lists with the backup:
+   - Custom DocPerm rows on Performance Settings, KRA and Goal Setup, Performance Evaluation;
+   - Server Scripts and Client Scripts of module Magick Performance, and the six notifications with their Enabled flag;
+   - the roles of the accounts HR uses (HR Manager? HR User only?);
+   - the site's default outgoing mail account;
+   - DocShare rows on KRA and Goal Setup and Performance Evaluation.
+3. **Mail safety:** the trial site holds real staff addresses. Before the migrate, decide: mute outgoing mail on
+   the site, or test only with a cycle whose appraisees are test accounts. The reminder stays off unless the site
+   switch is set (step B7).
+4. **Build the image** from this commit and roll it out; wait until every pod runs it. Never `bench get-app` at runtime.
+5. **Migrate once:** `bench --site <site> migrate`, then `bench --site <site> clear-cache`. Stop if the log has an
+   error, a "Skipping fixture" line or "Deleting entity Workspace Magick Performance". Note every
+   "magick_performance: removing Custom DocPerm ..." line; they should match the rows from step 2 that are not in
+   `fixtures/custom_docperm.json`.
+6. **Checks after the migrate** (expected result in brackets):
+   - Custom DocPerm on the three documents equals `fixtures/custom_docperm.json` [23 rows; the 14 level-0 rows are listed in `docs/permissions.md`];
+   - 9 Server Scripts of the module, 11 Client Scripts, "Perfomance Settings" disabled;
+   - Performance Settings has the field Evaluation Deadline;
+   - the six notifications: Enabled flag as before (F32: not known whether a migrate changes it; check here);
+   - Magick Performance shows in the sidebar and on the desktop (not checked in a browser so far);
+   - as an HR Manager account (not Administrator): the four reports open;
+   - as the real HR account: the reports show the same rows as for Administrator (F22: User Permissions);
+   - site default `magick_performance_reminders` is not set.
+7. **Test cycle** with test accounts only (employee, line manager, HR): settings, Blast Email, goal sheet,
+   approve and reject, evaluation, revision, finalize. Expected results: `docs/test-report-2026-12-16.md`.
+   Then save one 2025 record as HR and compare all its scores with the backup [nothing changes].
+8. Remove the test cycle and test accounts, or list what you keep.
+
+### B. Production
+
+1. Do A on the trial site first; no production migrate before it passed.
+2. **Backup** (numbered and written down, like A1). Without it there is no way back: a save cannot be undone.
+3. **List what is there now**, as in A2. Check how many evaluations exist per cycle year and that every 2025
+   evaluation has its goal sheet link and a cycle year (the pre-2026 rule reads the cycle year).
+4. Image, rollout, `bench --site <site> migrate`, `clear-cache`, as A4-A5.
+5. **Read-only checks** as in A6. Do not save any existing evaluation to "test" it.
+6. HR fills the Evaluation Deadline of the cycles that should get evaluation reminders.
+7. Switch the reminder on only when HR wants it (waiting for Adam's yes):
+   `bench --site <site> execute frappe.db.set_default --args "['magick_performance_reminders', '1']"`
+
+### C. Only the trial site can show
+
+- F22: whether the reports show fewer rows for the real HR account because of its User Permissions.
+- F32: whether a migrate switches the six notifications on.
+- The sidebar and desktop entry, and the two client-script changes, in a browser.
 
 ## Rollback
 
-Deploy the previous image and run `bench migrate` again; the previous fixtures re-import. Scores computed
-by the new Server Script stay as stored values: a rollback does not bring back a result that a save
-replaced; only the database backup does.
+The only real rollback is: deploy the previous image, then **restore the database backup** from step A1 / B2
+(`bench --site <site> restore <file>`), then `bench --site <site> migrate`. Deploying the old image alone does not
+bring the old state back: fixtures never delete records, so this release's scripts, reports, permission rows and
+workspace would stay, and the rows the clean-up removed would not come back.
