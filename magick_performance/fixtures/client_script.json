@@ -92,10 +92,10 @@
   "doctype": "Client Script",
   "dt": "KRA and Goal Setup",
   "enabled": 1,
-  "modified": "2026-09-17 19:24:25.117083",
+  "modified": "2026-12-17 00:09:00.000000",
   "module": "Magick Performance",
   "name": "KRA and Goal Setup employee link titles",
-  "script": "// MP-Q2: ERPNext's global Employee link formatter labels every Employee link on a form with the form's\n// own employee_name, so \"Reports To\" showed the employee's name instead of the manager's. Stricter version.\nfrappe.form.link_formatters['Employee'] = function (value, doc, df) {\n    if (!doc || !value) return value;\n    if (doc.employee === value && doc.employee_name && doc.employee_name !== value) return value + ': ' + doc.employee_name;\n    if (df && df.fieldname === 'reports_to' && doc.line_manager_name) return value + ': ' + doc.line_manager_name;\n    return value;\n};\n",
+  "script": "// MP-Q2: ERPNext's global Employee link formatter labels every Employee link on a form with the form's\n// own employee_name, so \"Reports To\" showed the employee's name instead of the manager's. Stricter version.\n// F35 (2026-12-16): only for the two Magick Performance forms; every other doctype keeps the original formatter.\nfrappe.form.__mp_employee_formatter = frappe.form.__mp_employee_formatter || frappe.form.link_formatters['Employee'];\nfrappe.form.link_formatters['Employee'] = function (value, doc, df) {\n    if (!doc || ['KRA and Goal Setup', 'Performance Evaluation'].indexOf(doc.doctype) === -1) {\n        const original = frappe.form.__mp_employee_formatter;\n        return original ? original(value, doc, df) : value;\n    }\n    if (!value) return value;\n    if (doc.employee === value && doc.employee_name && doc.employee_name !== value) return value + ': ' + doc.employee_name;\n    if (df && df.fieldname === 'reports_to' && doc.line_manager_name) return value + ': ' + doc.line_manager_name;\n    return value;\n};\n",
   "view": "Form"
  },
  {
@@ -103,10 +103,10 @@
   "doctype": "Client Script",
   "dt": "Performance Evaluation",
   "enabled": 1,
-  "modified": "2026-09-17 19:24:25.117979",
+  "modified": "2026-12-17 00:09:00.000000",
   "module": "Magick Performance",
   "name": "Performance Evaluation employee link titles",
-  "script": "// MP-Q2: ERPNext's global Employee link formatter labels every Employee link on a form with the form's\n// own employee_name, so \"Reports To\" showed the employee's name instead of the manager's. Stricter version.\nfrappe.form.link_formatters['Employee'] = function (value, doc, df) {\n    if (!doc || !value) return value;\n    if (doc.employee === value && doc.employee_name && doc.employee_name !== value) return value + ': ' + doc.employee_name;\n    if (df && df.fieldname === 'reports_to' && doc.line_manager_name) return value + ': ' + doc.line_manager_name;\n    return value;\n};\n",
+  "script": "// MP-Q2: ERPNext's global Employee link formatter labels every Employee link on a form with the form's\n// own employee_name, so \"Reports To\" showed the employee's name instead of the manager's. Stricter version.\n// F35 (2026-12-16): only for the two Magick Performance forms; every other doctype keeps the original formatter.\nfrappe.form.__mp_employee_formatter = frappe.form.__mp_employee_formatter || frappe.form.link_formatters['Employee'];\nfrappe.form.link_formatters['Employee'] = function (value, doc, df) {\n    if (!doc || ['KRA and Goal Setup', 'Performance Evaluation'].indexOf(doc.doctype) === -1) {\n        const original = frappe.form.__mp_employee_formatter;\n        return original ? original(value, doc, df) : value;\n    }\n    if (!value) return value;\n    if (doc.employee === value && doc.employee_name && doc.employee_name !== value) return value + ': ' + doc.employee_name;\n    if (df && df.fieldname === 'reports_to' && doc.line_manager_name) return value + ': ' + doc.line_manager_name;\n    return value;\n};\n",
   "view": "Form"
  },
  {
