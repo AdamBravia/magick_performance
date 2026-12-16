@@ -43,7 +43,8 @@ Added after a read-only look at testerp (16 Dec 2026, 03.50; testerp runs the Ju
   (System Manager, HR Manager, HR User with write/create/delete, Employee read). Without this they would stay next to
   the shipped rows and HR User would keep write access. Expect the migrate line "removed N stale Custom DocPerm row(s)".
 - **Notifications:** on testerp all six Magick Performance notifications are disabled. The fixture has them enabled, so
-  a migrate switches them on, and testerp holds real staff addresses. Decide before migrating testerp: disable them
+  a migrate probably switches them on (F32: not seen yet; the lab had them on before and after), and testerp holds
+  real staff addresses. Decide before migrating testerp: disable them
   again right after migrate, or accept that test actions on real records notify real people.
 - testerp has an old client script **"KRA and Goal Setup"** (June) that is not in the fixtures. Migrate does not delete
   it, so it keeps running next to "KRA and Goal Setup default employee". Disable it after migrate if both set the
@@ -74,7 +75,7 @@ pre-2026 cut-off read from the database, who saves in which state, no added rows
 keeps the employee's own inputs). Still open, see the lab LOG.md: HR cannot cancel/amend an approved goal sheet
 (decision), header fields re-fetched on an HR save of a 2025 record, sharing gets past the per-record hook
 (share=0 on KRA rows), HR-User-only accounts untested, employees cannot open records others created for them.
-(Pass 3 closed the header, sharing and HR User points; see below.)
+(Pass 3 closed the header and sharing points and the HR User settings point; see below.)
 
 Pass 3 on the local lab (17 Dec 2026), one commit each, each migrated and re-tested (docs/changes.md lists them):
 - Pre-2026 results: HR cannot change their own; an HR save keeps the stored header (name, department, manager,
@@ -94,7 +95,7 @@ Administrator), the reminder switch (off by default). All three wait for Adam.
 Before migrating on production, check:
 - **Back up the database first, and do not save an existing Performance Evaluation to test.** Production holds the 2025 results, typed in by hand, and the doctype keeps no change history (`track_changes` is 0). Production still runs the June version, whose script recalculates the scores on every save; until this release is on production, a save there can replace a typed result for good. With this release, records with a cycle year before 2026 are saved only by HR and keep their typed values and header; every other evaluation is still recalculated on save.
 - **Performance Reminder Daily** is enabled in the fixture, but it does nothing unless the site default `magick_performance_reminders` is 1 (off by default; see step B7). When on, it acts on submitted Performance Settings with a deadline in reach (D-7 to 7 days overdue).
-- The Workspace sidebar entry: on v16 the sidebar may need a Workspace Sidebar / Desktop Icon entry for "Magick Performance". Check on testerp that it shows; if not, add one there and export it.
+- The Workspace sidebar entry: the app ships a Workspace Sidebar and a Desktop Icon for "Magick Performance" (755dcd8). The sidebar was seen in a browser on the lab (pass 3 screens); the desktop icon was not looked at. Check both on testerp.
 
 ## Steps
 
@@ -121,13 +122,17 @@ Documentation: `docs/how-it-works.md`, `docs/permissions.md`, `docs/changes.md`,
    `fixtures/custom_docperm.json`.
 6. **Checks after the migrate** (expected result in brackets):
    - Custom DocPerm on the three documents equals `fixtures/custom_docperm.json` [23 rows; the 14 level-0 rows are listed in `docs/permissions.md`];
-   - 10 Server Scripts of the module, 11 Client Scripts, "Perfomance Settings" and "Rating Criteria Auto" disabled;
+   - 10 Server Scripts of the module, 11 Client Scripts from the fixture ("Perfomance Settings" and "Rating Criteria Auto"
+     disabled); testerp also keeps its old June client script "KRA and Goal Setup", so 12 there;
    - Performance Settings has the field Evaluation Deadline;
    - the six notifications: Enabled flag as before (F32: not known whether a migrate changes it; check here);
-   - Magick Performance shows in the sidebar and on the desktop (not checked in a browser so far);
+   - Magick Performance shows in the sidebar (seen on the lab) and on the desktop (not looked at so far);
    - as an HR Manager account (not Administrator): the four reports open;
    - as the real HR account: the reports show the same rows as for Administrator (F22: User Permissions);
-   - site default `magick_performance_reminders` is not set.
+   - site default `magick_performance_reminders` is not set or 0:
+     `bench --site <site> execute frappe.db.get_default --args "['magick_performance_reminders']"`;
+   - every appraisee's Reports To has a user with the role Line Manager: only that person can approve the goal
+     sheet and finalize the evaluation (no HR exception). Otherwise only Administrator can approve it.
 7. **Test cycle** with test accounts only (employee, line manager, HR): settings, Blast Email, goal sheet,
    approve and reject, evaluation, revision, finalize. Expected results: `docs/test-report-2026-12-16.md`.
    Then save one 2025 record as HR and compare all its scores with the backup [nothing changes].
@@ -144,12 +149,13 @@ Documentation: `docs/how-it-works.md`, `docs/permissions.md`, `docs/changes.md`,
 6. HR fills the Evaluation Deadline of the cycles that should get evaluation reminders.
 7. Switch the reminder on only when HR wants it (waiting for Adam's yes):
    `bench --site <site> execute frappe.db.set_default --args "['magick_performance_reminders', '1']"`
+   (tried on the lab: read 0, set 1, read 1, set back to 0). To switch it off again, the same with '0'.
 
 ### C. Only the trial site can show
 
 - F22: whether the reports show fewer rows for the real HR account because of its User Permissions.
 - F32: whether a migrate switches the six notifications on.
-- The sidebar and desktop entry, and the two client-script changes, in a browser.
+- The desktop entry, and the two client-script changes, in a browser (the sidebar was seen on the lab).
 
 ## Rollback
 
