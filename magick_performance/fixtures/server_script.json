@@ -169,5 +169,25 @@
   "reference_doctype": "KRA and Goal Setup",
   "script": "# Independent check claim 1 (2026-12-17): a goal sheet becomes Approved (submitted) only by the employee's\n# line manager from the Employee record. Without this a Line Manager could submit or approve their\n# own goal sheet, and submit a team member's Draft through the API.\n# Pass 3 (2026-12-17): HR is no longer exempt. An HR Manager who also holds the Line Manager role could approve\n# any goal sheet, or submit their own Draft. Who may approve stays \"only the line manager\" (open decision).\nmpuser = frappe.session.user\nmproles = {r[0] for r in frappe.db.sql(\n    \"select role from `tabHas Role` where parent=%s and parenttype='User'\", (mpuser,))}\nmphr = mpuser == \"Administrator\" or len(mproles & {\"HR Manager\", \"System Manager\"}) > 0\nmpmgr = None\nmprep = frappe.db.get_value(\"Employee\", doc.employee, \"reports_to\") if doc.employee else None\nif mprep:\n    mpmgr = frappe.db.get_value(\"Employee\", mprep, \"user_id\")\nmpemp = frappe.db.get_value(\"Employee\", doc.employee, \"user_id\") if doc.employee else None\nmpadmin = mpuser == \"Administrator\"\nif not mpadmin and (mpuser != mpmgr or mpuser == mpemp):\n    frappe.throw(\"Only the employee's line manager (Reports To in the Employee record) can approve this goal sheet.\", frappe.PermissionError)\nif not mpadmin and frappe.db.get_value(\"KRA and Goal Setup\", doc.name, \"status\") != \"Pending Manager Approval\":\n    frappe.throw(\"The goal sheet must be sent for approval by the employee first.\", frappe.PermissionError)\n",
   "script_type": "DocType Event"
+ },
+ {
+  "allow_guest": 0,
+  "api_method": null,
+  "creation": "2026-12-17 03:10:00.000000",
+  "cron_format": null,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Server Script",
+  "doctype_event": "Before Save",
+  "enable_rate_limit": 0,
+  "event_frequency": null,
+  "modified": "2026-12-17 03:10:00.000000",
+  "module": "Magick Performance",
+  "name": "KRA and Goal Setup guard",
+  "rate_limit_count": 5,
+  "rate_limit_seconds": 86400,
+  "reference_doctype": "KRA and Goal Setup",
+  "script": "# Pass 3 (2026-12-17, R3): who may create and save a goal sheet. Frappe does not enforce the workflow's\n# \"allow edit\" per state on the server, so without this a line manager could send a reportee's Draft for\n# approval and then approve it, and anyone could make a goal sheet for a colleague.\n# HR = HR Manager or System Manager. Approved sheets (docstatus 1) are not touched here.\nmpuser = frappe.session.user\nmproles = {r[0] for r in frappe.db.sql(\n    \"select role from `tabHas Role` where parent=%s and parenttype='User'\", (mpuser,))}\nmphr = mpuser == \"Administrator\" or len(mproles & {\"HR Manager\", \"System Manager\"}) > 0\nif not mphr and doc.docstatus == 0:\n    mpemp = frappe.db.get_value(\"Employee\", doc.employee, \"user_id\") if doc.employee else None\n    mpmgr = None\n    mprep = frappe.db.get_value(\"Employee\", doc.employee, \"reports_to\") if doc.employee else None\n    if mprep:\n        mpmgr = frappe.db.get_value(\"Employee\", mprep, \"user_id\")\n    if doc.is_new():\n        if not mpemp or mpuser != mpemp:\n            frappe.throw(\"You can only start your own goal sheet. HR sends the goal sheets of a cycle.\", frappe.PermissionError)\n    else:\n        mpold = frappe.get_doc(\"KRA and Goal Setup\", doc.name)\n        if doc.employee != mpold.employee:\n            frappe.throw(\"The employee of a goal sheet cannot be changed. Ask HR.\", frappe.PermissionError)\n        if mpold.status in (\"Draft\", \"Rejected\") and mpuser != mpemp:\n            frappe.throw(\"This goal sheet is with the employee now.\", frappe.PermissionError)\n        if mpold.status == \"Pending Manager Approval\":\n            if not mpmgr or mpuser != mpmgr or mpuser == mpemp:\n                frappe.throw(\"This goal sheet is waiting for the line manager's approval.\", frappe.PermissionError)\n            # the line manager approves or rejects; the goals stay as the employee sent them\n            doc.set(\"kra_and_goal_detail\", [r.as_dict() for r in mpold.kra_and_goal_detail])\n",
+  "script_type": "DocType Event"
  }
 ]
