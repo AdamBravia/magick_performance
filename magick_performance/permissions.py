@@ -25,12 +25,22 @@ def _manager_user(employee):
 	return frappe.db.get_value("Employee", reports_to, "user_id") if reports_to else None
 
 
+def _stored(doc, fields):
+	"""Pass 3 (R5, 2026-12-17): for a saved record the values come from the database, not from the record as
+	the caller sent it. On a write (frappe.client.set_value / save) Frappe checks the changed record, so a caller
+	could put their own user into employee_user (or another employee) and pass the check."""
+	name = doc.get("name")
+	stored = frappe.db.get_value(doc.doctype, name, fields, as_dict=True) if name else None
+	return stored or frappe._dict({f: doc.get(f) for f in fields})
+
+
 def _allowed(doc, user):
 	user = user or frappe.session.user
 	if _is_hr(user):
 		return True
-	employee = doc.get("employee")
-	if user in (doc.get("owner"), doc.get("employee_user"), _employee_user(employee)):
+	stored = _stored(doc, ["employee", "owner"])
+	employee = stored.employee
+	if user in (stored.owner, _employee_user(employee)):
 		return True
 	return bool(employee) and user == _manager_user(employee)
 
@@ -50,7 +60,7 @@ def settings_has_permission(doc, ptype=None, user=None, debug=False):
 	if _is_hr(user):
 		return True
 	companies = set(frappe.get_all("Employee", filters={"user_id": user}, pluck="company"))
-	return doc.get("company") in companies
+	return _stored(doc, ["company"]).company in companies
 
 def docshare_validate(doc, method=None):
 	"""Claim 8 (2026-12-17): a share or an Assign To opens a record even when the checks above say no
