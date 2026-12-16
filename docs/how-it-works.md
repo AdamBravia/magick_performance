@@ -67,6 +67,35 @@ by default; see DEPLOY.md). It looks at submitted Performance Settings and their
   if the script runs twice.
 - If the Evaluation Deadline of a cycle is empty, no evaluation reminders go out for it.
 
+### Every mail, in one table
+
+| # | Subject | Sent when | To | Delivered in pass |
+|---|---|---|---|---|
+| 1 | [ACTION REQUIRED] Performance Evaluation Cycle {year} is Now Open | HR presses Blast Email on submitted Performance Settings | each appraisee | 1 |
+| 2 | [Action Required] KRA & Goal Review – {employee} ({year}) | notification: goal sheet becomes Pending Manager Approval | line manager stored on the goal sheet | 1 |
+| 3 | Your KRA & Goal Setup Has Been Approved – {year} | notification: goal sheet approved | employee | 1 |
+| 4 | [Action Required] Your KRA & Goal Setup Has Been Rejected – {year} | notification: goal sheet rejected | employee | 2 |
+| 5 | [Action Required] Performance Evaluation Ready for Your Review – {employee} ({year}) | notification: Submit Self Review | line manager stored on the evaluation | 1 |
+| 6 | [Action Required] Revision Requested on Your Performance Evaluation – {year} | notification: line manager asks for a revision | employee | 2 |
+| 7 | Your Performance Evaluation Has Been Finalized – {year} | notification: Finalize | employee | 1 |
+| 8 | [Reminder] KRA & Goal Setup {year} - {when} | daily reminder: goal sheet still Draft | employee | 1 (due in 1 day), 2 (OVERDUE) |
+| 9 | [Reminder] KRA & Goal Setup {year} - {when}, text "(it was rejected - please revise and resubmit)" | daily reminder: goal sheet Rejected | employee | 3 (due TODAY) |
+| 10 | [Action needed] Approve KRA & Goal Setup of {employee} - {when} | daily reminder: goal sheet Pending Manager Approval | line manager from the Employee record | 2 |
+| 11 | [Escalation] {employee} - KRA & Goal Setup OVERDUE by N day(s), text "has not completed" | daily reminder: goal sheet Draft or Rejected after the deadline | line manager from the Employee record | 2 |
+| 12 | [Reminder] Performance Evaluation {year} - {when}, text "You have not started" | daily reminder: approved goal sheet, no evaluation yet | employee | 1 (due in 1 day), 3 (OVERDUE) |
+| 13 | [Escalation] {employee} - Performance Evaluation OVERDUE by N day(s), text "has not started" | daily reminder: no evaluation after the deadline | line manager from the Employee record | 3 |
+| 14 | [Reminder] Performance Evaluation {year} - {when}, text "Your Performance Evaluation ... is" | daily reminder: evaluation Draft | employee | 3 (OVERDUE) |
+| 15 | [Reminder] Performance Evaluation {year} - {when}, text "(revision was requested - please update and resubmit)" | daily reminder: evaluation Revision Requested | employee | 3 (due TODAY) |
+| 16 | [Escalation] {employee} - Performance Evaluation OVERDUE by N day(s), text "has not sent" | daily reminder: evaluation Draft or Revision Requested after the deadline | line manager from the Employee record | 3 |
+| 17 | [Action needed] Review evaluation of {employee} - {when} | daily reminder: evaluation Submitted by Employee | line manager from the Employee record | 2 |
+
+{when} is "due in N day(s)" (7, 3 and 1 day before), "due TODAY" on the deadline day, or "OVERDUE by N day(s)"
+(each day for up to 7 days after). Rows 8-17 go out only when the daily reminder is switched on. Rows 1-7
+go out whenever the step happens.
+Each of the 17 was sent once to Adam's own mailbox on the lab (see the test report for the files).
+The notifications (rows 2 and 5) go to the line manager stored on the document, which is filled from Reports To
+each time the draft is saved; the reminder mails for managers read Reports To on the day of the run.
+
 ## For the employee
 
 1. Open the kick-off mail link, or Magick Performance → KRA and Goal Setup. Your draft is already there.

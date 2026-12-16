@@ -132,30 +132,39 @@ trial-cluster sender address and a migrate restored it on every site (b37e357).
 | 16 sender is the site's default account | expected | check on the trial site before migrate |
 | 17 sidebar entry shown to every desk user | refuted in pass 3: a desk user without any app role sees neither the sidebar nor the icon (v16 shows the icon only when the user can see an item of the sidebar) | no change |
 
-## Mails produced (sent to Adam's own mailbox in passes 1 and 2; pass 3 only queued and rolled back)
+## Mails produced: all 17 mail types, each delivered once to Adam's own mailbox
 
-| Subject | Trigger | Receives |
-|---|---|---|
-| [ACTION REQUIRED] Performance Evaluation Cycle {year} is Now Open | HR presses Blast Email | each appraisee |
-| [Action Required] KRA & Goal Review – {employee} ({year}) | goal sheet sent for approval | line manager |
-| Your KRA & Goal Setup Has Been Approved – {year} | goal sheet approved | employee |
-| [Action Required] Your KRA & Goal Setup Has Been Rejected – {year} | goal sheet rejected | employee |
-| [Action Required] Performance Evaluation Ready for Your Review – {employee} ({year}) | Submit Self Review | line manager |
-| [Action Required] Revision Requested on Your Performance Evaluation – {year} | line manager asks for a revision | employee |
-| Your Performance Evaluation Has Been Finalized – {year} | Finalize | employee |
-| [Reminder] KRA & Goal Setup {year} - due in N day(s) / OVERDUE by N day(s) | daily reminder | employee |
-| [Reminder] Performance Evaluation {year} - due in N day(s) (also "due TODAY", "OVERDUE by N day(s)") | daily reminder | employee |
-| [Action needed] Approve KRA & Goal Setup of {employee} - due in N day(s) | daily reminder | line manager |
-| [Action needed] Review evaluation of {employee} - due in N day(s) | daily reminder | line manager |
-| [Escalation] {employee} - KRA & Goal Setup OVERDUE by N day(s) | daily reminder, employee overdue | line manager |
-| [Escalation] {employee} - Performance Evaluation OVERDUE by N day(s) ("has not started" or "has not sent") | daily reminder, evaluation overdue | line manager (pass 3: queued only) |
+| # | Subject | Sent when | To | Delivered in pass | HTML in the evidence folder |
+|---|---|---|---|---|---|
+| 1 | [ACTION REQUIRED] Performance Evaluation Cycle {year} is Now Open | HR presses Blast Email on submitted Performance Settings | each appraisee | 1 | mails/232610_ACTION-REQUIRED-Performance-Evaluation-Cycle-2031-is-Now-Op.html |
+| 2 | [Action Required] KRA & Goal Review – {employee} ({year}) | notification: goal sheet becomes Pending Manager Approval | line manager stored on the goal sheet | 1 | mails/232610_Action-Required-KRA-Goal-Review-ZZTEST-karyawan-2031.html |
+| 3 | Your KRA & Goal Setup Has Been Approved – {year} | notification: goal sheet approved | employee | 1 | mails/232610_Your-KRA-Goal-Setup-Has-Been-Approved-2031.html |
+| 4 | [Action Required] Your KRA & Goal Setup Has Been Rejected – {year} | notification: goal sheet rejected | employee | 2 | mails-pass2/234639_Action-Required-Your-KRA-Goal-Setup-Has-Been-Rejected-2035.html |
+| 5 | [Action Required] Performance Evaluation Ready for Your Review – {employee} ({year}) | notification: Submit Self Review | line manager stored on the evaluation | 1 | mails/232644_Action-Required-Performance-Evaluation-Ready-for-Your-Revie.html |
+| 6 | [Action Required] Revision Requested on Your Performance Evaluation – {year} | notification: line manager asks for a revision | employee | 2 | mails-pass2/234640_Action-Required-Revision-Requested-on-Your-Performance-Eval.html |
+| 7 | Your Performance Evaluation Has Been Finalized – {year} | notification: Finalize | employee | 1 | mails/232644_Your-Performance-Evaluation-Has-Been-Finalized-2031.html |
+| 8 | [Reminder] KRA & Goal Setup {year} - {when} | daily reminder: goal sheet still Draft | employee | 1 (due in 1 day), 2 (OVERDUE) | mails/232611_Reminder-KRA-Goal-Setup-2031-due-in-1-day-s.html, mails-pass2/234640_Reminder-KRA-Goal-Setup-2037-OVERDUE-by-1-day-s.html |
+| 9 | [Reminder] KRA & Goal Setup {year} - {when}, text "(it was rejected - please revise and resubmit)" | daily reminder: goal sheet Rejected | employee | 3 (due TODAY) | mails-pass3/p3m_Reminder-KRA-Goal-Setup-2066-due-TODAY.html |
+| 10 | [Action needed] Approve KRA & Goal Setup of {employee} - {when} | daily reminder: goal sheet Pending Manager Approval | line manager from the Employee record | 2 | mails-pass2/234641_Action-needed-Approve-KRA-Goal-Setup-of-ZZTEST-karyawan-due.html |
+| 11 | [Escalation] {employee} - KRA & Goal Setup OVERDUE by N day(s), text "has not completed" | daily reminder: goal sheet Draft or Rejected after the deadline | line manager from the Employee record | 2 | mails-pass2/234640_Escalation-ZZTEST-karyawan-KRA-Goal-Setup-OVERDUE-by-1-day.html |
+| 12 | [Reminder] Performance Evaluation {year} - {when}, text "You have not started" | daily reminder: approved goal sheet, no evaluation yet | employee | 1 (due in 1 day), 3 (OVERDUE) | mails/232611_Reminder-Performance-Evaluation-2031-due-in-1-day-s.html, mails-pass3/p3m_Reminder-Performance-Evaluation-2067-OVERDUE-by-2-day-s.html |
+| 13 | [Escalation] {employee} - Performance Evaluation OVERDUE by N day(s), text "has not started" | daily reminder: no evaluation after the deadline | line manager from the Employee record | 3 | mails-pass3/p3m_Escalation-ZZTEST-karyawan-Performance-Evaluation-OVERDUE-by-2-day-s.html |
+| 14 | [Reminder] Performance Evaluation {year} - {when}, text "Your Performance Evaluation ... is" | daily reminder: evaluation Draft | employee | 3 (OVERDUE) | mails-pass3/p3m_Reminder-Performance-Evaluation-2068-OVERDUE-by-1-day-s.html |
+| 15 | [Reminder] Performance Evaluation {year} - {when}, text "(revision was requested - please update and resubmit)" | daily reminder: evaluation Revision Requested | employee | 3 (due TODAY) | mails-pass3/p3m_Reminder-Performance-Evaluation-2069-due-TODAY.html |
+| 16 | [Escalation] {employee} - Performance Evaluation OVERDUE by N day(s), text "has not sent" | daily reminder: evaluation Draft or Revision Requested after the deadline | line manager from the Employee record | 3 | mails-pass3/p3m_Escalation-ZZTEST-karyawan-Performance-Evaluation-OVERDUE-by-1-day-s.html |
+| 17 | [Action needed] Review evaluation of {employee} - {when} | daily reminder: evaluation Submitted by Employee | line manager from the Employee record | 2 | mails-pass2/234640_Action-needed-Review-evaluation-of-ZZTEST-karyawan-due-in-1.html |
 
-15 mails were sent in total (9 in the first pass, 6 in the second; 5 repeats were deleted unsent), all through the
-default account, none with Cc or Bcc. Some texts were never sent, only queued in pass 3 inside a transaction that was
-rolled back (p3-reminder-all.json in the evidence folder): both Performance Evaluation escalations, the reminder
-for a rejected goal sheet, the reminder for a Revision Requested evaluation, and "due TODAY". The pass 3 run
-showed their recipients (the line manager from the Employee record, after a re-organisation) and texts. The HTML of every mail is in the evidence folder; no samples are kept in
-this repository because they carry the test addresses.
+{when} is "due in N day(s)" (7, 3 and 1 day before), "due TODAY" on the deadline day, or "OVERDUE by N day(s)"
+(each day for up to 7 days after). Rows 8-17 go out only when the daily reminder is switched on. Rows 1-7
+go out whenever the step happens.
+
+Pass 1 (16 Dec 23:27): 9 mails, 7 types. Pass 2 (16 Dec 23:47): 6 mails, 6 new types (5 repeats deleted unsent).
+Pass 3 (17 Dec, about 02:26): 6 mails, the 5 types never delivered before (rows 9, 13, 14, 15, 16) plus row 12 in
+its OVERDUE form; they came from four new test cycles 2066-2069 and one run of the reminder with the switch on, then
+off again (mail-queue-pass3.json, mail-send-result-pass3.json). The same run queued 5 mails for the lab's older
+test cycles; those were deleted unsent. In all: 21 mails sent, all through the site's default outgoing account,
+none with Cc or Bcc, every recipient checked against Adam's own addresses before sending. The HTML of every mail
+is in the evidence folder; no samples are kept in this repository because they carry the test addresses.
 
 ## Screenshots
 
