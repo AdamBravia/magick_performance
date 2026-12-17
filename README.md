@@ -2,6 +2,14 @@
 
 Custom Performance Evaluation Module made for GMI
 
+### Documentation
+
+- [How it works](docs/how-it-works.md)
+- [Permissions](docs/permissions.md)
+- [Changes in pull request 2](docs/changes.md)
+- [Test report 16-17 Dec 2026](docs/test-report-2026-12-16.md)
+- [Deploying](DEPLOY.md)
+
 ### Installation
 
 You can install this app using the [bench](https://github.com/frappe/bench) CLI:

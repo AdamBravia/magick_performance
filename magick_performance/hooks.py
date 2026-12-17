@@ -86,7 +86,7 @@ app_license = "mit"
 # ------------
 
 # before_install = "magick_performance.install.before_install"
-# after_install = "magick_performance.install.after_install"
+after_install = "magick_performance.install.after_install"
 after_migrate = "magick_performance.install.after_migrate"
 
 # Uninstallation
@@ -255,9 +255,22 @@ fixtures = [
     {"dt": "Client Script", "filters": [["module", "in", ["Magick Performance"]]]},
     {"dt": "Server Script", "filters": [["module", "in", ["Magick Performance"]]]},
     {"dt": "Workflow", "filters": [["document_type", "in", ["Performance Evaluation", "KRA and Goal Setup"]]]},
-    {"dt": "Workflow State", "filters": [["workflow_state_name", "in", ["Draft", "Submitted by Employee", "Pending Manager Approval", "Approved", "Rejected", "Manager Reviewed", "Finalized", "Communicated", "Revision Requested"]]]},
-    {"dt": "Workflow Action Master", "filters": [["workflow_action_name", "in", ["Submit Self Review", "Submit to HR", "Approve", "Reject", "Finalize", "Communicate to Employee", "Request Revision", "Revise", "Submit for Approval", "Approve Revision", "Reject Revision"]]]},
+    {"dt": "Workflow State", "filters": [["workflow_state_name", "in", ["Draft", "Submitted by Employee", "Pending Manager Approval", "Approved", "Rejected", "Manager Reviewed", "Finalized", "Communicated", "Revision Requested", "Cancelled"]]]},
+    {"dt": "Workflow Action Master", "filters": [["workflow_action_name", "in", ["Submit Self Review", "Submit to HR", "Approve", "Reject", "Finalize", "Communicate to Employee", "Request Revision", "Revise", "Submit for Approval", "Approve Revision", "Reject Revision", "Cancel"]]]},
     {"dt": "Notification", "filters": [["document_type", "in", ["Performance Evaluation", "KRA and Goal Setup"]]]},
     {"dt": "Property Setter", "filters": [["doc_type", "in", ["KRA and Goal Setup", "Performance Evaluation", "Appraisee"]]]},
-    {"dt": "Custom DocPerm", "filters": [["parent", "in", ["KRA and Goal Setup", "Performance Evaluation"]]]},
+    {"dt": "Custom DocPerm", "filters": [["parent", "in", ["KRA and Goal Setup", "Performance Evaluation", "Performance Settings"]]]},
+    {"dt": "Report", "filters": [["name", "in", ["Cycle Progress", "Score Distribution", "Manager Queue", "Recommendations"]]]},
 ]
+
+# Per-record checks (B2, 2026-12-16): deny-only, see permissions.py
+has_permission = {
+    "Performance Evaluation": "magick_performance.permissions.evaluation_has_permission",
+    "KRA and Goal Setup": "magick_performance.permissions.kra_has_permission",
+    "Performance Settings": "magick_performance.permissions.settings_has_permission",
+}
+
+# claim 8 (2026-12-17): shares and Assign To only to people who may open the record anyway
+doc_events = {
+    "DocShare": {"validate": "magick_performance.permissions.docshare_validate"},
+}

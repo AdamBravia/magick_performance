@@ -15,7 +15,9 @@ import os
 
 import frappe
 
-APP_DOCTYPES = ("KRA and Goal Setup", "Performance Evaluation")
+# Performance Settings added 2026-12-16: its rows are now shipped too, and testerp still holds older rows
+# (HR User with write/create/delete) that would otherwise stay next to the shipped ones.
+APP_DOCTYPES = ("KRA and Goal Setup", "Performance Evaluation", "Performance Settings")
 
 
 def _fixture_rows():
@@ -36,10 +38,12 @@ def reconcile_custom_docperms():
 	stale = frappe.get_all(
 		"Custom DocPerm",
 		filters={"parent": ["in", APP_DOCTYPES], "name": ["not in", list(shipped)]},
-		pluck="name",
+		fields=["name", "parent", "role", "permlevel"],
 	)
-	for name in stale:
-		frappe.delete_doc("Custom DocPerm", name, ignore_permissions=True, force=True)
+	for row in stale:
+		# F15 (2026-12-16): say which rows go, not only how many
+		print(f"magick_performance: removing Custom DocPerm {row.name}: {row.parent} / {row.role} / level {row.permlevel}")
+		frappe.delete_doc("Custom DocPerm", row.name, ignore_permissions=True, force=True)
 	if stale:
 		for dt in APP_DOCTYPES:
 			frappe.clear_cache(doctype=dt)
@@ -48,3 +52,11 @@ def reconcile_custom_docperms():
 
 def after_migrate():
 	reconcile_custom_docperms()
+
+
+def after_install():
+	# Release 3 (17 Dec 2026): a fresh install marks every patch as done without running it, so the read rights
+	# of patches/site_read_permissions_2026_12.py are added here too
+	from magick_performance.patches.site_read_permissions_2026_12 import execute
+
+	execute()
