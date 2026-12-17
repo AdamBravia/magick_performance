@@ -1,4 +1,7 @@
-# Changes in pull request 2
+# Changes since the June version (pull requests 1-4)
+
+Release 3 is the last section below.
+
 
 Production runs version 0.0.1 (June 2026). Between June and this pull request there was the release of
 17 Sep 2026 (already on `main`, see DEPLOY.md "Release 2026-09-17"): permissions rebuilt, scores calculated on
@@ -85,4 +88,30 @@ as image arm64-20261217-r6. The test run after it passed 87 of 87 checks (tester
 | 02af392 | Self Review was read-only for every holder of the Line Manager role, also on their own evaluation | the rating tables open by the person's place on the record (employee, line manager, HR on others) | fixtures/client_script.json ("Performance Evaluation Self rating") |
 | 02af392 | The "Submitted by Employee" mail was plain; the Approved mail promised a separate mail when the evaluation starts, which does not exist | HTML mail with an "Open & Review the Evaluation" button; the Approved mail says the employee starts the evaluation themselves | fixtures/notification.json |
 | docs | Docs said a migrate may switch the notifications on (F32) | it does not: the site's Enabled flag is kept (seen on testerp) | docs |
-| docs | The browser run for the video found two site settings and one form defect the API run could not see | documented, not changed in code: read on Workflow and on Report are site settings (`permissions.md`); the band table's percent column is wrong (`how-it-works.md`, edge case 24) | docs |
+| docs | The browser run for the video found two site settings and one form defect the API run could not see | documented then; both fixed in release 3 (below) | docs |
+
+### Release 3 (17 Dec 2026)
+
+Asked for by Adam after release 2: fix the known limits and edge cases, colour the reports, stop the Kanban
+Board message. Pull request #4 (https://github.com/General-Magick-Industries/magick_performance/pull/4, commit
+6f586c5, merge 5f3dd7f), image arm64-20261217-r7. The browser run then found "Not permitted ... Flow Agent";
+release 3.1 adds that read right (see the last row). Test results: testerp-results-2026-12-17.md, "Release 3".
+
+| What was wrong | What a user notices now | Files |
+|---|---|---|
+| A manager could send an evaluation back with no reason; the mail had none | Actions → Reject opens a box for the reason; the server refuses an empty one; new field Reason for Revision; the "Revision Requested" mail shows it | doctype.json, client_script.json ("Performance Evaluation actions"), server_script.json ("Performance Evaluation"), notification.json |
+| A goal sheet could be rejected with an empty reason | the same box on goal sheets; the server refuses an empty Rejection Reason | client_script.json ("KRA and Goal Setup actions"), server_script.json ("KRA and Goal Setup guard") |
+| No "are you sure" question on any Actions step | every step but Revise asks first, in a sentence that says what happens | client_script.json (the two "actions" scripts) |
+| The band table showed percent ranges that did not match the bands | it shows the final-score range of each band | client_script.json ("Performance Evaluation") |
+| HR with an Employee User Permission got one employee from Get Employee and empty reports | Get Employee reads on the server for HR (no 1000 limit); the reports have no Link columns, so no row is dropped | server_script.json ("Performance Settings get appraisees"), client_script.json ("Performance Settings Form"), report.json |
+| Reports in plain text | colours for statuses, bands, scores, recommendations, days waiting; names and documents are links; Cycle Progress says why someone is stuck ("HR: fill Reports To", "HR: give the employee an ERPNext user") | report.json |
+| "does not have doctype access ... Kanban Board", "No permission for Workflow", "No permission for Report", "Not permitted ... Flow Model" for ordinary users (site rows had replaced Frappe's standard rows) | gone: patch site_read_permissions_2026_12 adds read rows (Kanban Board: Desk User; Workflow: Employee, Line Manager, HR Manager; Report: Line Manager, HR Manager; Flow Model: All) with Frappe's add_permission, which keeps every existing right | patches/, patches.txt, hooks.py (after_install), install.py |
+| Saving the corrected copy (Amend) mailed nobody | the employee gets "Your KRA & Goal Setup {year} Was Reopened for Correction" with the link | notification.json ("KRA and Goal setup corrected copy", new) |
+| A goal sheet or evaluation HR made for someone belonged to HR; the employee could not open it | it belongs to the employee | server_script.json ("KRA and Goal Setup guard", "Performance Evaluation") |
+| Blast Email made a sheet for employees without a user (nobody could open it) and said nothing about missing line managers; Blast Email Date was required and unused | no sheet and no mail for them, listed; people without a line manager listed; Blast Email Date read-only, filled by the first blast | server_script.json ("Performance settings blast mail"), doctype.json |
+| The Blast Email button showed on drafts and to everyone | only on submitted settings, only to HR | client_script.json ("Performance Settings Form") |
+| Settings could be submitted without the Evaluation Deadline (no evaluation reminders) or without appraisees | Submit needs both deadlines, the evaluation one not earlier, and appraisees | server_script.json ("Performance Settings submit check", new) |
+| Employee Progression Notes was required on every save; a 2025 record with none could not be saved at all | required only on Submit Self Review | doctype.json, server_script.json |
+| Long goal texts were cut in the table | every goal is listed in full under the table, on the goal sheet and the evaluation | client_script.json ("KRA and Goal Setup goals in full", "Performance Evaluation Description") |
+| The daily reminder mailed people who had left, and a failed mail was silent | it skips employees who are not Active; failures go to the Error Log | server_script.json ("Performance Reminder Daily") |
+| Release 3.1: "Not permitted ... Flow Agent" still showed on testerp (the Flow panel reads Flow Agent as well as Flow Model) | gone: patch site_read_permissions_2026_12_flow_agent adds read for All on Flow Agent | patches/ |

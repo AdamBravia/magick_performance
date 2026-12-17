@@ -75,11 +75,12 @@ Goal sheet (script "KRA and Goal Setup guard", Before Save):
 - Status changes, for everyone except Administrator, also for HR:
   - Draft or Rejected → Pending Manager Approval, and Rejected → Draft: only the employee ("Only the employee can
     send or revise their own goal sheet.");
-  - Pending Manager Approval → Rejected: only the employee's line manager, never the employee;
+  - Pending Manager Approval → Rejected: only the employee's line manager, never the employee, and only with a
+    Rejection Reason (release 3);
   - any other status change by a save: refused ("The status of a goal sheet changes only through its Actions menu.").
 - For non-HR users (and for HR on their own sheet):
   - you can only start your own goal sheet (the line manager also the corrected copy, see below). HR makes the
-    goal sheets of a cycle with Blast Email;
+    goal sheets of a cycle with Blast Email; a sheet HR starts by hand belongs to the employee (release 3);
   - the employee of a goal sheet cannot be changed;
   - Draft and Rejected: only the employee saves;
   - Pending Manager Approval: only the employee's line manager saves (for the rejection reason), and the goals
@@ -98,10 +99,12 @@ Evaluation (script "Performance Evaluation"):
 - Status changes, for everyone except Administrator, also for HR (not on results from before 2026):
   Draft → Submitted by Employee and Revision Requested → Draft only by the employee; Submitted by Employee →
   Finalized or Revision Requested only by the employee's line manager, never the employee; any other status
-  change by a save is refused.
+  change by a save is refused. Release 3: Submit Self Review needs Employee Progression Notes; the send-back
+  (Revision Requested) needs a Reason for Revision, which only the line manager and HR can write.
 - Until it is Finalized, every save copies today's Reports To from the Employee record into the evaluation
   (employee user, Reports To, line manager user and name). A Finalized evaluation keeps the stored values.
-- A non-HR user can only start their own evaluation. The goal, self-review and manager-review rows of an
+- A non-HR user can only start their own evaluation. One HR starts for someone belongs to that employee
+  (release 3). The goal, self-review and manager-review rows of an
   evaluation a non-HR user starts always come from the goal sheet and the settings (HR keeps the rows it sends); of the rows the employee sends with the first
   save, only their own progress and self ratings are kept (matched by goal and criterion).
 - For non-HR users: Draft and Revision Requested can be saved only by the employee, Submitted by Employee only
@@ -125,7 +128,7 @@ Evaluation (script "Performance Evaluation"):
 Goal sheet cancel and amend (decision of 17 Dec 2026; tested on testerp on 17 Dec 2026):
 - The workflow has a state Cancelled and the step Approved → **Cancel** → Cancelled for the role Line Manager,
   not on a sheet the manager owns. Because of that state Frappe hides its own Cancel button for this document.
-  There is no confirm question: one click cancels.
+  Release 3: Cancel asks first ("... This cannot be undone ..."); No leaves the sheet as it was.
 - Script "KRA and Goal Setup cancel check" (Before Cancel, also for a cancel through the API): only the
   employee's line manager from the Employee record, never on their own goal sheet; Administrator always. Refused
   for everyone while an evaluation exists for the sheet ("Ask HR to delete it before the goal sheet is
@@ -133,33 +136,39 @@ Goal sheet cancel and amend (decision of 17 Dec 2026; tested on testerp on 17 De
 - Script "KRA and Goal Setup amend" (Before Insert): only the employee's line manager may make the copy (HR and
   the employee are refused, tested); the copy starts as Draft, the rejection reason is cleared, and the copy
   belongs to the employee so they can open it. A second copy of the same sheet is refused (the name is taken).
-- No mail is sent for cancel or amend.
+- Cancel sends no mail. Saving the corrected copy mails the employee "Your KRA & Goal Setup {year} Was Reopened
+  for Correction" with its link (release 3, tested).
 - HR has no cancel or amend right on goal sheets.
 - Blast Email skips an employee whose only sheet of the cycle is cancelled.
 
-## Site settings the app depends on (not shipped by the app)
+## Read rights on Frappe doctypes (release 3)
 
-- **Read on Workflow for everyone who presses an Actions step.** Before each Actions step Frappe's form reads
-  the "action confirmation" setting of the workflow; a user without read on Workflow gets "No permission for
-  Workflow" and the step does not run. Production gives read through Custom DocPerm rows for Employee, HR User,
-  Leave Approver, System Manager and Magick System Manager (read 17 Dec 2026). testerp has rows for System Manager
-  and Magick System Manager only, so ordinary employees and managers cannot run any step there from the form
-  (the API runs them; the tutorial video answered that one lookup in its own browser, said on its end card). A
-  user whose only role is Line Manager (without Employee) would hit the same on production. The app does not
-  ship such a row: a single custom row on a site that has none replaces the standard rights of Workflow.
-- **Read on Report for everyone who opens one of the four reports in the browser.** The report page reads the
-  Report record itself before it runs. Production has Custom DocPerm read rows on Report for Stock User, HR User,
-  Magick System Manager, Accounts Manager and System Manager: all 8 enabled HR Manager users hold one of these,
-  1 of the 8 Line Manager users does not (read 17 Dec 2026). testerp has rows for System Manager, Magick System
-  Manager and Accounts Manager only, so an HR Manager or Line Manager without one of them gets "No permission for
-  Report" there (seen 17 Dec 2026; the video's HR account was given System Manager for its report chapter). Fix
-  on the site: Custom DocPerm (Report, Line Manager, read), and for HR Manager where needed. The report's own
-  role list (the table below) is checked as well.
-- **No Employee User Permission on HR accounts.** Frappe creates one (for all documents) when an Employee record
-  gets a user. HR with one sees only that employee in lists, Get Employee and the four reports. On production 2
-  of 8 enabled HR Manager users and 3 of 9 System Manager users have one (counts read 17 Dec 2026).
+The forms and reports read records of three Frappe doctypes, and testerp also has the Flow app:
+
+| Doctype | Read by | Before release 3 | Row the patch adds (read, level 0) |
+|---|---|---|---|
+| Workflow | the form, before every Actions step ("action confirmation") | testerp: only System Manager and Magick System Manager could read it ("No permission for Workflow" for everyone else). Production: Employee, HR User, Leave Approver, System Manager, Magick System Manager | Employee, Line Manager, HR Manager |
+| Report | every report page | testerp: System Manager, Magick System Manager, Accounts Manager. Production: Stock User, HR User, Magick System Manager, Accounts Manager, System Manager (1 of 8 Line Manager users holds none of them) | Line Manager, HR Manager |
+| Kanban Board | many list views | Frappe gives read to Desk User. testerp and production replaced the standard rows with their own, without Desk User, so ordinary users got "does not have doctype access ... Kanban Board" | Desk User |
+| Flow Model, Flow Agent | the Flow side panel (testerp only) | Flow gives read to All; testerp's own rows had only System Manager ("Not permitted ... Flow Model", "... Flow Agent") | All (only where the doctype exists; Flow Agent from the second patch, release 3.1) |
+
+The rows come from the patches `magick_performance.patches.site_read_permissions_2026_12` and
+`..._2026_12_flow_agent` (each run once by the migrate) and from `after_install` on a new site. It calls `frappe.permissions.add_permission`: on a doctype
+without custom rows it first copies the standard rows (so a single new row cannot replace them), and it adds no
+row for a role that already has one. Only read is added; nothing is removed. Values read on 17 Dec 2026
+(production with GET).
+
+## What else HR has to keep right
+
+- **Employee User Permission on HR accounts.** Frappe creates one (for all documents) when an Employee record
+  gets a user. Release 3: Get Employee and the four reports no longer depend on it (Get Employee reads on the
+  server; the reports have no Link columns). The Employee list and other ERPNext pages are still cut to that one
+  employee. On production 2 of 8 enabled HR Manager users and 3 of 9 System Manager users have one (counts read
+  17 Dec 2026).
 - **Reports To and users.** Only the line manager from Reports To can approve, reject, finalize, send back,
   cancel or amend. An employee without Reports To (or whose manager has no user) cannot send their goal sheet.
+  Blast Email and Cycle Progress name these people.
+- **An ERPNext user for every appraisee.** Blast Email makes no goal sheet for an employee without one.
 
 ## Reports
 
@@ -170,8 +179,13 @@ Goal sheet cancel and amend (decision of 17 Dec 2026; tested on testerp on 17 De
 | Recommendations | HR Manager, System Manager | Promotion / Raise / Maintain / PIP list |
 | Manager Queue | HR Manager, System Manager, Line Manager | goal sheets and evaluations waiting for a manager; a line manager sees only their own queue |
 
-The role list above is the report's own. In the browser the user also needs read on the doctype Report (see
-"Site settings the app depends on").
+The role list above is the report's own. In the browser the user also needs read on the doctype Report, which
+release 3 adds for HR Manager and Line Manager (see "Read rights on Frappe doctypes").
+
+The reports have no Link columns (release 3): Frappe's report runner drops every row whose Link value the user
+may not see under a User Permission, which emptied the reports for HR accounts with an Employee User Permission.
+The report pages draw the links themselves (employee, goal sheet, evaluation) and colour statuses, bands, scores,
+recommendations and days waiting.
 
 Manager Queue takes the manager of each row from Reports To on the employee's Employee record today, the same
 rule as the record check. After a re-organisation the new manager sees the waiting items and the former one

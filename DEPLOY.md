@@ -20,6 +20,32 @@ cluster. Bake the new commit into the image, roll the deployment, then migrate o
   (in the site's private backups folder on testerp).
 - **Production**: still the June version (0.0.1). Not deployed; promotion is on hold.
 
+## Release 3 (17 Dec 2026, GMI pull request #4, commit 6f586c5)
+
+Asked for by Adam on 17 Dec 2026: fix the known limits and edge cases, colour the reports, stop the Kanban Board
+message. What changes (details in docs/how-it-works.md, "Edge cases and limits"; list in docs/changes.md):
+
+- Schema: Performance Evaluation gets the field **Reason for Revision** (`revision_reason`, read-only on the form,
+  written through the Reject box); Employee Progression Notes is no longer a required field (the server requires
+  it on Submit Self Review); Performance Settings: Blast Email Date read-only and not required.
+- New server scripts: "Performance Settings get appraisees" (API `magick_performance_get_appraisees`) and
+  "Performance Settings submit check" (Before Submit). Changed: KRA and Goal Setup guard, Performance Evaluation,
+  Performance settings blast mail, Performance Reminder Daily. Now 14.
+- New client scripts: "KRA and Goal Setup actions", "Performance Evaluation actions", "KRA and Goal Setup goals
+  in full". Changed: Performance Settings Form, Performance Evaluation, Performance Evaluation Description. Now 14.
+- New notification "KRA and Goal setup corrected copy" (arrives **switched on** on a site that does not have it);
+  "Performance Evaluation Revision Requested" shows the reason. Now 7.
+- The four reports: no Link columns, colours and links in their JavaScript.
+- **Patch** `magick_performance.patches.site_read_permissions_2026_12` (post_model_sync) and `after_install`: adds
+  read rows on Frappe doctypes (Kanban Board: Desk User; Workflow: Employee, Line Manager, HR Manager; Report:
+  Line Manager, HR Manager; Flow Model and Flow Agent: All, only where they exist; Flow Agent through the second
+  patch `site_read_permissions_2026_12_flow_agent`, release 3.1) with `frappe.permissions.add_permission`, which
+  keeps every existing right. This is a change to site permissions outside the app's own doctypes; on production
+  it adds Kanban Board for Desk User, Report for HR Manager and Line Manager, and Workflow for Line Manager and HR
+  Manager (production already has Workflow for Employee). Read only.
+- Deploy as release 2: merge into GMI `main`, run frappe-image on `main` with deploy checked; the bench-build pod
+  migrates. Backup taken first on testerp: `20261217_215157-testerp_globalmagicko_com-database.sql.gz`.
+
 ## Release 2 (17 Dec 2026, GMI pull request #2, merge 372b1ff)
 
 Fixes from the first testerp run (docs/changes.md, last table): each workflow step only by its owner (employee

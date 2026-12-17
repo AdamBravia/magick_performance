@@ -1,6 +1,6 @@
 # How Magick Performance works
 
-State of release 2 (GMI `main` 372b1ff, testerp image arm64-20261217-r6, 17 Dec 2026).
+State of release 3 (GMI pull request #4, merged 17 Dec 2026; tested on testerp the same day).
 
 Magick Performance runs the yearly performance review inside ERPNext. It has three documents:
 
@@ -42,7 +42,7 @@ Each workflow step belongs to one person. The server checks this on every save, 
 | Change results from before 2026 | no | no | yes, not their own | no |
 | Delete a goal sheet or an evaluation | no | no | yes | no |
 | See goal sheets and evaluations | own | own and direct reports | all | own (and team, if also a line manager) |
-| Reports (in the browser the user also needs read on Report, a site setting: edge case 29) | none | Manager Queue (own queue) | all four | none |
+| Reports | none | Manager Queue (own queue) | all four | none |
 | Share or Assign To | only to someone who may open the record anyway | same | same | same |
 
 The messages a user gets when a step is not theirs:
@@ -54,22 +54,30 @@ The messages a user gets when a step is not theirs:
 - "The status of a goal sheet changes only through its Actions menu." (and "of an evaluation")
 - "Self approval is not allowed": Frappe's own message when someone presses Approve on a goal sheet they own
   (an HR person on their own sheet gets this one).
+- "Write the reason in Rejection Reason before you reject the goal sheet." / "Write the reason in Reason for
+  Revision before you send the evaluation back." / "Write your Employee Progression Notes before Submit Self
+  Review." (release 3)
+
+**Every Actions step asks first** (release 3), with a sentence that says what happens, for example "Cancel the
+approved goal sheet of {employee}? This cannot be undone. ...". Only **Revise** runs without a question.
+**Reject** opens a box for the reason instead; the box cannot be sent empty, and the reason is saved on the
+record before the step runs.
 
 ## The cycle, step by step
 
 | # | Who | Form | What they do | State after | Mail (subject), to whom |
 |---|---|---|---|---|---|
-| 1 | HR (HR Manager) | Performance Settings → + Add | Cycle year, company, blast date, submission deadline, evaluation deadline, the rating criteria (five defaults of 20; must total 100), **Get Employee** (fills the appraisees), **Save**, **Submit** → Yes. | Settings submitted | none |
-| 2 | HR | Performance Settings → Actions → **Blast Email** → Yes | Makes a Draft goal sheet for every appraisee who has none, owned by the employee, and mails each appraisee. A summary lists how many got a mail, who already had a sheet, who got no mail and why, and who has no mail address. | Goal sheets in **Draft** | "[ACTION REQUIRED] Performance Evaluation Cycle {year} is Now Open", to every appraisee whose sheet is Draft or Rejected |
+| 1 | HR (HR Manager) | Performance Settings → + Add | Cycle year, company, submission deadline, evaluation deadline (both required to submit), the rating criteria (five defaults of 20; must total 100), **Get Employee** (fills the appraisees), **Save**, **Submit** → Yes. | Settings submitted | none |
+| 2 | HR | Performance Settings → Actions → **Blast Email** → Yes | Makes a Draft goal sheet for every appraisee with an ERPNext user who has none, owned by the employee, and mails each of them. Fills Blast Email Date on the first blast. A summary lists how many got a mail, who already had a sheet, who got no mail and why, who has no ERPNext user (no sheet, no mail) and who has no line manager. | Goal sheets in **Draft** | "[ACTION REQUIRED] Performance Evaluation Cycle {year} is Now Open", to every appraisee whose sheet is Draft or Rejected |
 | 3 | Employee | KRA and Goal Setup (link in the mail) | Fill the goals (weights total 100), **Save**, **Actions → Submit for Approval**. Needs a line manager (Reports To with a user). | **Pending Manager Approval** | "[Action Required] KRA & Goal Review – {employee} ({year})", to the line manager |
 | 4a | Line manager | KRA and Goal Setup (link in the mail) | **Actions → Approve**. The goals stay as the employee sent them. | **Approved** (submitted) | "Your KRA & Goal Setup Has Been Approved – {year}", to the employee |
-| 4b | Line manager | KRA and Goal Setup | Write the **Rejection Reason** (not forced), **Save**, **Actions → Reject**. | **Rejected** | "[Action Required] Your KRA & Goal Setup Has Been Rejected – {year}", to the employee, with the reason |
+| 4b | Line manager | KRA and Goal Setup | **Actions → Reject**, write the reason in the box, **Reject**. The reason is required and saved as **Rejection Reason**. | **Rejected** | "[Action Required] Your KRA & Goal Setup Has Been Rejected – {year}", to the employee, with the reason |
 | 4c | Employee | KRA and Goal Setup (link in the mail) | **Actions → Revise**, change, **Save**, back to step 3. | **Draft** | none (step 3 mails again) |
-| 4d | Line manager | KRA and Goal Setup | To correct an approved sheet: **Actions → Cancel**, then **Amend**, then **Save**. The copy (name ending -1) is a Draft owned by the employee, with the old goals and no rejection reason. | **Cancelled** (old), **Draft** (copy) | none: the manager tells the employee |
-| 5 | Employee | Performance Evaluation → **+ Add** | Pick the approved goal sheet. The goal, self-review and manager-review rows are filled by the app from the goal sheet and the settings. **Employee Progression Notes** is required. **Save**. | **Draft** | none |
-| 6 | Employee | Performance Evaluation | Progress per goal (0-100), self ratings (stars), **Save**, **Actions → Submit Self Review**. | **Submitted by Employee** | "[Action Required] Performance Evaluation Ready for Your Review – {employee} ({year})", to the line manager |
+| 4d | Line manager | KRA and Goal Setup | To correct an approved sheet: **Actions → Cancel** → Yes, then **Amend**, then **Save**. The copy (name ending -1) is a Draft owned by the employee, with the old goals and no rejection reason. | **Cancelled** (old), **Draft** (copy) | "[Action Required] Your KRA & Goal Setup {year} Was Reopened for Correction", to the employee, when the copy is saved |
+| 5 | Employee | Performance Evaluation → **+ Add** | Pick the approved goal sheet. The goal, self-review and manager-review rows are filled by the app from the goal sheet and the settings. **Save**. | **Draft** | none |
+| 6 | Employee | Performance Evaluation | Progress per goal (0-100), **Employee Progression Notes** (required to send), self ratings (stars), **Save**, **Actions → Submit Self Review**. | **Submitted by Employee** | "[Action Required] Performance Evaluation Ready for Your Review – {employee} ({year})", to the line manager |
 | 7a | Line manager | Performance Evaluation (link in the mail) | Adjusted progress where needed, manager ratings, feedback, recommendation and reason, **Save**, **Actions → Finalize**. | **Finalized** | "Your Performance Evaluation Has Been Finalized – {year}", to the employee, with the four scores |
-| 7b | Line manager | Performance Evaluation | **Actions → Reject** (send back). | **Revision Requested** | "[Action Required] Revision Requested on Your Performance Evaluation – {year}", to the employee (no reason in it) |
+| 7b | Line manager | Performance Evaluation | **Actions → Reject** (send back), write the reason in the box, **Send back**. The reason is required and saved as **Reason for Revision**. | **Revision Requested** | "[Action Required] Revision Requested on Your Performance Evaluation – {year}", to the employee, with the reason |
 | 7c | Employee | Performance Evaluation (link in the mail) | **Actions → Revise**, change, **Save**, back to step 6. | **Draft** | none |
 
 Mail goes out from the site's default outgoing mail account; no sender is fixed in the app. On testerp that
@@ -89,7 +97,9 @@ The server calculates the scores on every save (the form only shows a preview):
   to 0 % this way.
 - Self score and manager score: each rating (0-5 stars) × weight / 100, added up.
 - Final score: the average of the three, from 0 to 5. Band: 4.75 and above Outstanding, 4.0 Exceeds
-  Expectations, 3.0 Meets Expectations, 2.0 Fair, below that Needs Improvement.
+  Expectations, 3.0 Meets Expectations, 2.0 Fair, below that Needs Improvement. The band table under Final
+  Score in the form shows these ranges (4.75 – 5.00, 4.00 – 4.74, 3.00 – 3.99, 2.00 – 2.99, below 2.00) and
+  highlights the band of the record.
 - For saves by employees and line managers the weights come from the goal sheet and the settings (each totals
   100), progress is cut to 0-100 and ratings to 0-5 stars. An HR save keeps the rows and weights HR types.
 - Example from the testerp run (cycle 2092): goal 4.15, self 4.0, manager 4.0 → final 4.05, Exceeds
@@ -97,118 +107,120 @@ The server calculates the scores on every save (the form only shows a preview):
 
 ## Edge cases and limits
 
-Facts from the code at release 2 and from the testerp runs of 17 Dec 2026, stated as they are.
+Facts from the code at release 3 and from the testerp runs of 17 Dec 2026, stated as they are. "Release 3"
+marks what changed on 17 Dec 2026; "tested" means checked on testerp (testerp-results-2026-12-17.md).
 
 **People and records**
 
 1. **No Reports To, or a Reports To without a user.** The employee can fill the goal sheet but Submit for
-   Approval is refused (tested). Nobody can approve it; only Administrator could. On testerp 65 of 114 active
-   employees have no Reports To and 13 have no user (read 17 Dec 2026). Production was not counted. Before a real
-   cycle HR fills Reports To and gives each manager a user with the role Line Manager.
-2. **Employee without a user.** Blast Email mails the first address it finds (user, preferred, company, personal
-   mail) and still makes a sheet, but that person cannot sign in to open it, and the sheet stays owned by the HR
-   user who pressed Blast. Nobody but Administrator can send it. With no address at all the employee is listed
-   under "Failed / No Email Found" and gets no sheet (tested with a test employee).
+   Approval is refused (tested). Nobody can approve it; only Administrator could. Release 3: Blast Email lists
+   these people under "No line manager", and Cycle Progress shows "HR: fill Reports To" for them (tested). On
+   testerp 65 of 114 active employees have no Reports To and 13 have no user (read 17 Dec 2026). Production was
+   not counted. Before a real cycle HR fills Reports To and gives each manager a user with the role Line Manager.
+2. **Employee without an ERPNext user.** Release 3: Blast Email makes no goal sheet and sends no mail for them
+   and lists them under "No ERPNext user"; Cycle Progress shows "HR: give the employee an ERPNext user, then
+   Blast Email again" (tested). Before, a sheet was made that the person could not open.
 3. **Reports To changes during the cycle.** Rights follow the new manager at once (approve, reject, finalize,
    cancel, Manager Queue, the reminder). The stored manager on a Draft, Rejected or Pending goal sheet and on an
    unfinished evaluation changes on the next save. Mails already sent stay with the old manager.
-4. **A record HR starts for someone else** (instead of Blast Email, or an evaluation HR starts) is owned by HR.
-   The Employee role sees only its own records, so the employee cannot open it.
+4. **A record HR starts for someone else** (a goal sheet by hand, or an evaluation) belongs to that employee
+   (release 3, tested): the employee can open and fill it. Before, HR owned it and the employee could not see it.
 5. **HR with an "Employee" User Permission.** Frappe makes one, for all documents, when an Employee record gets
-   a user. An HR person who has one sees only that one employee in Employee lists, in **Get Employee** and in
-   the reports. Measured on testerp with a test HR account: Cycle Progress 0 rows, Manager Queue 0,
-   Recommendations 0, Score Distribution 1 row, Employee list 1. On production 2 of the 8 enabled HR Manager users
-   and 3 of the 9 System Manager users have one (count read 17 Dec 2026). HR accounts that run the cycle need
-   that permission removed.
+   a user. Release 3: **Get Employee** reads the employees on the server for HR, and the four reports have no
+   Link columns any more (the report runner dropped every row whose Employee the user may not see), so an HR
+   account with this permission gets every row (tested: Cycle Progress with all test employees). The Employee
+   list itself is still cut to that one employee; that is Frappe. On production 2 of the 8 enabled HR Manager
+   users and 3 of the 9 System Manager users have one (read 17 Dec 2026).
 
 **Buttons**
 
-6. **No "are you sure" question on any Actions step.** Both workflows have "action confirmation" off (0, on
-   testerp and in the app's fixture). One click on Approve, Reject, Cancel, Finalize or Submit runs it at once.
-   Cancel cannot be undone; a cancelled sheet is only replaced by its corrected copy.
-7. Submit on Performance Settings and Yes on Blast Email do ask first (Frappe's own questions).
+6. **Every Actions step asks first** (release 3): Submit for Approval, Approve, Cancel, Submit Self Review and
+   Finalize show a question that says what happens (Finalize shows the final score and band). "No" or closing the
+   box leaves the record as it was. Only Revise runs at once. The question is the app's own (client script
+   "... actions"); the workflows keep "action confirmation" off, so nobody gets two questions.
+7. **Reject asks for the reason** (release 3), on goal sheets and on evaluations. The box shows the saved reason
+   if there is one; it cannot be sent empty; the reason is saved on the record, then the step runs. The server
+   refuses a Reject with an empty reason, also through the API (tested).
+8. Submit on Performance Settings and Yes on Blast Email ask first (Frappe's question and the app's).
 
 **Performance Settings and Blast Email**
 
-8. One settings per company and cycle year (a second one is refused). The criteria must total 100.
-9. **Get Employee** loads Active employees of the company only, at most 1000, and replaces the whole table.
-10. **Blast Email** shows on any saved settings and for anyone who opens them, but only HR can run it, and only
-    on submitted settings ("Submit these Performance Settings first, then press Blast Email.").
-11. **Pressing Blast Email again** never makes a second sheet. It mails again everyone whose newest sheet is Draft
+9. One settings per company and cycle year (a second one is refused). The criteria must total 100.
+10. **Submit** needs both deadlines, an Evaluation Deadline not before the Submission Deadline, and appraisees
+    (release 3, tested).
+11. **Get Employee** loads every Active employee of the company (no limit), on the server, and replaces the whole
+    table. A green note says how many were loaded. Only HR may run it (release 3, tested).
+12. **Blast Email** shows only on submitted settings and only to HR (release 3); the server also refuses others
+    and unsubmitted settings (tested).
+13. **Pressing Blast Email again** never makes a second sheet. It mails again everyone whose newest sheet is Draft
     or Rejected. It does not mail people whose sheet is Pending Manager Approval or Approved ("goal sheet already
-    ..."), and skips people whose only sheet is Cancelled ("the line manager makes the corrected copy").
-12. **Blast Email Date** is required but nothing reads it. **Base Year** is a hidden required field with the
-    default 2026; it only sets the "Y{n}" ending of the goal names in the evaluation.
-13. The reminder reads the **Submission Deadline** and the **Evaluation Deadline**. If the Evaluation Deadline
-    is empty, no evaluation reminders go out for that cycle.
+    ..."), and skips people whose only sheet is Cancelled ("the line manager makes the corrected copy"). A goal
+    sheet HR made by hand before the blast is used, not doubled (tested).
+14. **Blast Email Date** is read-only: the first blast fills it in (release 3, tested). **Base Year** is a hidden
+    required field with the default 2026; it only sets the "Y{n}" ending of the goal names in the evaluation.
+15. The reminder reads the **Submission Deadline** and the **Evaluation Deadline**.
 
 **Goal sheet**
 
-14. The weights must total exactly 100 on every save ("Total Weightage must be exactly 100%"); an empty table
+16. The weights must total exactly 100 on every save ("Total Weightage must be exactly 100%"); an empty table
     fails too.
-15. While **Pending Manager Approval** the employee cannot edit. The line manager can save (for the rejection
+17. While **Pending Manager Approval** the employee cannot edit. The line manager can save (for the rejection
     reason) but any change to the goals is undone by the server.
-16. The **rejection reason** is not required. With no reason, the mail says "No reason provided. Please contact
-    your Line Manager directly." The reason stays visible on the sheet after a later approval.
-17. **Cancel and Amend** send no mail. Cancel is refused while an evaluation exists for the sheet: "The
-    evaluation {name} was already started from this goal sheet. Ask HR to delete it before the goal sheet is
-    cancelled." Only one copy can be made from a cancelled sheet (the name -1 is taken). An evaluation can be
-    started from the approved copy, not from the cancelled sheet (tested).
-18. Long goal texts are cut in the table; open the row to read all of it (the mails show the full text).
+18. The **rejection reason** is required for Reject (release 3). It stays visible on the sheet after a later
+    approval.
+19. **Cancel and Amend**: Cancel asks first and cannot be undone. Saving the corrected copy mails the employee
+    (release 3, tested). Cancel is refused while an evaluation exists for the sheet: "The evaluation {name} was
+    already started from this goal sheet. Ask HR to delete it before the goal sheet is cancelled." Only one copy
+    can be made from a cancelled sheet (the name -1 is taken). An evaluation can be started from the approved
+    copy, not from the cancelled sheet (tested).
+20. Long goal texts: the table cuts them, so release 3 lists every goal in full under the table, on the goal
+    sheet and on the evaluation.
 
 **Evaluation**
 
-19. Only from an approved goal sheet, and one per employee and cycle year (a second is refused).
-20. **Employee Progression Notes** is required. On testerp one of the two evaluations from before 2026 has it
-    empty, so nobody can save that record (Frappe stops with a missing-field message); the other one saved with
-    no field changed (read 17 Dec 2026).
-21. **Send back** (Reject) has no reason field, and the mail "Revision Requested" carries no reason. The manager
-    has to say why another way (for example a comment on the evaluation).
-22. The form decides which rating table is open by the person's place on the record: the record's employee
+21. Only from an approved goal sheet, and one per employee and cycle year (a second is refused).
+22. **Employee Progression Notes** is required when the employee sends (Submit Self Review), not on every save
+    (release 3, tested). Before, one of the two testerp evaluations from before 2026 could not be saved at all
+    because it has none.
+23. **Send back** (Reject) needs a **Reason for Revision** (release 3, tested). Only the line manager (and HR)
+    can write it; an employee's value is dropped (tested). The "Revision Requested" mail carries it (tested), and
+    the evaluation shows it while it has one.
+24. The form decides which rating table is open by the person's place on the record: the record's employee
     rates in Self Review while Draft; the record's line manager rates in Manager Review while Submitted by
     Employee; HR on someone else's record can use both. The server enforces the same on save.
-23. Finalized is the end. The employee and the manager cannot change it (tested); HR can.
-24. The band table under **Final Score** in the form has a **Range** column in percent (95-100 %, 85-94 %,
-    70-84 %, 55-69 %, below 55 %). Those percentages do not match the bands: the band comes from the final score
-    (4.00-4.74 is Exceeds Expectations, which is 80-95 % of 5; 3.00-3.99 is 60-80 %; 2.00-2.99 is 40-60 %). The
-    highlighted row is right; the percent column is wrong (client script "Performance Evaluation", seen in the
-    video). Not fixed in release 2.
+25. Finalized is the end. The employee and the manager cannot change it (tested); HR can.
+26. The band table under **Final Score** shows the final-score range of each band (release 3; before, it showed
+    percentages that did not match the bands).
 
 **Mails and reminder**
 
-25. The six step mails go out whenever a step happens, on every site where their notification is switched on.
-    A migrate does **not** switch them on or off: Frappe keeps the site's Enabled flag when it imports the
-    fixture (seen on testerp: all six stayed off after the migrate of 17 Dec 2026; they were switched on by hand
-    for the test).
-26. The daily reminder runs only where the site default `magick_performance_reminders` is 1. It is not set on
-    testerp. Its limits: one mail per person and subject per day; a failure is not shown to anyone; it does not
-    check whether the employee is still Active.
-27. The Approved mail says: "When it is time for the evaluation, you start it yourself: open Performance
+27. The step mails go out whenever a step happens, on every site where their notification is switched on. A
+    migrate does **not** switch them on or off: Frappe keeps the site's Enabled flag when it imports the fixture
+    (on testerp the six stayed off after the migrates; they were switched on by hand for the tests). A
+    notification new to a site arrives as the fixture has it: the corrected-copy mail of release 3 arrives
+    switched **on** (on testerp it was switched off again after the test).
+28. The daily reminder runs only where the site default `magick_performance_reminders` is 1. It is not set on
+    testerp. One mail per person and subject per day. Release 3: it skips employees who are not Active, and a
+    failed mail is written to the Error Log ("Magick Performance reminder: the mail to ... failed").
+29. The Approved mail says: "When it is time for the evaluation, you start it yourself: open Performance
     Evaluation, choose + Add Performance Evaluation and pick this goal sheet." No mail announces the evaluation
     phase.
 
-**Site settings (testerp, and what production has)**
+**Read rights from Frappe itself (release 3)**
 
-28. testerp gives the role Employee no read right on **Workflow**. Frappe's form reads one setting from the
-    Workflow record before every **Actions** step, so on testerp every Actions click by an ordinary employee or
-    manager stops with "No permission for Workflow". Production has these read rows (Employee, HR User, Leave
-    Approver, System Manager, Magick System Manager; read 17 Dec 2026), so it does not happen there. The app
-    cannot ship this row: on a site with no custom Workflow rows, one custom row replaces the standard ones and
-    would take System Manager's rights away. It is a site setting.
-29. A report page (Cycle Progress, Manager Queue, Score Distribution, Recommendations) also reads the
-    **Report** record itself, which needs read on the doctype Report. testerp has custom rows there for System
-    Manager, Magick System Manager and Accounts Manager only, so an HR Manager or Line Manager without one of
-    those roles gets "No permission for Report" on every report page (seen in the browser on 17 Dec 2026; the API
-    test did not catch it, because it calls the report directly). Production has read for Stock User, HR User,
-    Magick System Manager, Accounts Manager and System Manager: all 8 enabled HR Manager users hold one of
-    them, 1 of the 8 Line Manager users does not (read 17 Dec 2026). Every line manager who should use Manager
-    Queue needs read on Report: add a Custom DocPerm row (Report, Line Manager, read) on the site. The app does
-    not ship it, for the same reason as the Workflow row.
-30. testerp has the **Flow** app (production has not). For ordinary users it shows "Not permitted ... Flow
-    Model" after a page load; closing that box often sends the page to Home.
-31. testerp shows "does not have doctype access via role permission for document Kanban Board" on many pages
-    for ordinary users (also on Leave Application). Closing it keeps the page. Not from this app; not checked on
-    production.
+30. The forms and reports also read records of Frappe doctypes: **Workflow** (before every Actions step),
+    **Report** (every report page) and **Kanban Board** (many list views). testerp and production had replaced
+    Frappe's standard permission rows of these doctypes with their own, which left out ordinary users. The
+    results: "No permission for Workflow" on every Actions click (testerp), "No permission for Report" on every
+    report page for HR Manager and Line Manager (testerp; on production 1 of 8 Line Manager users), and "does
+    not have doctype access via role permission for document Kanban Board" on many pages (testerp; production
+    lacks the Desk User row as well). On testerp the Flow app also showed "Not permitted ... Flow Model" and "... Flow Agent".
+31. Release 3 adds the missing **read** rows once, in the patch `site_read_permissions_2026_12` (and on a new
+    install; Flow Agent came with the second patch `site_read_permissions_2026_12_flow_agent`, release 3.1): Kanban Board for Desk User; Workflow for Employee, Line Manager and HR Manager; Report for Line
+    Manager and HR Manager; Flow Model and Flow Agent for All where the Flow app is installed. It uses Frappe's
+    `add_permission`, which first copies the standard rows when a doctype has no custom rows yet, and adds nothing
+    for a role that already has a row, so no existing right is removed. Tested: all four messages are gone for
+    the test employee, line manager and HR account (API and browser).
 
 ## The daily reminder
 
@@ -240,6 +252,7 @@ by default; see DEPLOY.md). It looks at submitted Performance Settings and their
 | 5 | [Action Required] Performance Evaluation Ready for Your Review – {employee} ({year}) | Submit Self Review | line manager stored on the evaluation |
 | 6 | [Action Required] Revision Requested on Your Performance Evaluation – {year} | manager sends the evaluation back | employee |
 | 7 | Your Performance Evaluation Has Been Finalized – {year} | Finalize | employee |
+| 7b | [Action Required] Your KRA & Goal Setup {year} Was Reopened for Correction | line manager saves the corrected copy (release 3) | employee |
 | 8 | [Reminder] KRA & Goal Setup {year} - {when} | reminder: goal sheet still Draft | employee |
 | 9 | same, text "(it was rejected - please revise and resubmit)" | reminder: goal sheet Rejected | employee |
 | 10 | [Action needed] Approve KRA & Goal Setup of {employee} - {when} | reminder: goal sheet Pending | line manager (Employee record) |
@@ -251,7 +264,7 @@ by default; see DEPLOY.md). It looks at submitted Performance Settings and their
 | 16 | [Escalation] {employee} - Performance Evaluation OVERDUE by N day(s), "has not sent" | reminder: evaluation Draft or Revision Requested after the deadline | line manager (Employee record) |
 | 17 | [Action needed] Review evaluation of {employee} - {when} | reminder: evaluation Submitted by Employee | line manager (Employee record) |
 
-Rows 1-7 were checked on testerp on 17 Dec 2026 (each reached the site's mail queue for the right test account;
+Rows 1-7 and the corrected-copy mail were checked on testerp on 17 Dec 2026 (each reached the site's mail queue for the right test account;
 see testerp-results-2026-12-17.md). Rows 8-17 go out only with the reminder switched on; each was sent once on
 the local lab in pass 2 (test-report-2026-12-16.md).
 
@@ -268,23 +281,24 @@ the local lab in pass 2 (test-report-2026-12-16.md).
 ## For the line manager
 
 1. You get a mail when a goal sheet or an evaluation of someone who reports to you is waiting; open its link.
-2. Goal sheet: Actions → Approve, or write the Rejection Reason, Save and Actions → Reject. You cannot change
-   the goals. There is no "are you sure" question.
-3. To correct an approved sheet: Actions → Cancel (one click, cannot be undone), Amend, Save, and tell the
-   employee (no mail goes out).
-4. Evaluation: adjusted progress, ratings, feedback, recommendation and reason, Save, Actions → Finalize, or
-   Actions → Reject to send it back (tell the employee why; the mail has no reason).
+2. Goal sheet: Actions → Approve → Yes, or Actions → Reject and write the reason in the box. You cannot change
+   the goals.
+3. To correct an approved sheet: Actions → Cancel → Yes (cannot be undone), Amend, Save. The employee gets a
+   mail with the link to the copy.
+4. Evaluation: adjusted progress, ratings, feedback, recommendation and reason, Save, Actions → Finalize → Yes,
+   or Actions → Reject and write the Reason for Revision (the employee gets it by mail).
 5. You see your own records and those of your direct reports. **Manager Queue** lists what waits for you.
 
 ## For HR
 
-1. Before the cycle: every appraisee has Reports To, every manager has a user with the role Line Manager, and
-   your own account has no Employee User Permission (edge cases 1 and 5). IT checks that the site gives read on
-   Workflow and on Report to the roles that use the forms and reports (edge cases 28 and 29).
+1. Before the cycle: every appraisee has an ERPNext user and Reports To, and every manager has a user with the
+   role Line Manager (edge cases 1 and 2). Blast Email and Cycle Progress name the people who miss one.
 2. One Performance Settings per company and year; Get Employee; both deadlines; Save; Submit; Actions → Blast
    Email. Read the summary.
 3. Follow the cycle in **Cycle Progress**; look at **Score Distribution** and **Recommendations** once
-   evaluations are finalized.
+   evaluations are finalized. Release 3 colours the reports: statuses grey (Draft), orange (waiting), red (sent
+   back, blocked), green (done); scores and bands in the band colours; days waiting orange from 3 and red from 7;
+   the next action blue for the employee, orange for the manager, red for HR. Names and documents are links.
 4. You can correct someone else's record, but every step (send, approve, reject, finalize, send back, cancel,
    amend) belongs to the employee or the line manager. On your own records you are an employee.
 5. Results from before 2026 were typed in by hand: only HR saves them (not their own), and a save keeps the

@@ -9,8 +9,10 @@ Found on testerp (17 Dec 2026) and read on production with GET the same day:
 - Report: a report page reads the Report record. testerp gives read only to the System Manager roles and
   Accounts Manager, production also to HR User, Stock User; HR Manager and Line Manager need it for the four
   reports of this app.
-- Flow Model (only where the Flow app is installed, e.g. testerp): Flow gives read to "All"; the site's own rows
-  dropped it, so a "Not permitted ... Flow Model" box opened after page loads for ordinary users.
+- Flow Model and Flow Agent (only where the Flow app is installed, e.g. testerp): Flow gives read to "All"; the
+  site's own rows dropped it, so a "Not permitted ... Flow Model" (or "... Flow Agent") box opened after page loads
+  for ordinary users. Flow Agent was added on 17 Dec 2026 after the browser run; patch
+  site_read_permissions_2026_12_flow_agent runs this list again for sites that already ran this one.
 
 frappe.permissions.add_permission keeps every existing right: on a doctype without custom rows it first copies
 the standard rows, and it adds nothing when the role already has a row. Read only, permission level 0.
@@ -27,6 +29,7 @@ ROWS = [
 	("Report", "Line Manager"),
 	("Report", "HR Manager"),
 	("Flow Model", "All"),
+	("Flow Agent", "All"),
 ]
 
 
