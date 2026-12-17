@@ -89,9 +89,10 @@ Pass 3 on the local lab (17 Dec 2026), one commit each, each migrated and re-tes
 - Evaluations: rows of a new evaluation always from the goal sheet and settings; on non-HR saves the stored rows
   are the truth and only the saver's own inputs are taken; ratings 0-1; no role can submit, cancel or amend.
 - HR User can open the Performance Settings of every company (read only).
-Settled: only the line manager approves a goal sheet (Adam's User Guide of 17 Sep 2026). Still open: who may
-cancel and amend one (only Administrator), HR's "Communicate to Employee" step from the guide (not in the app),
-the reminder switch (off by default). These wait for Adam.
+Decided by Adam on 17 Dec 2026: only the line manager approves a goal sheet; the line manager also cancels and
+corrects (amends) an approved one; "Communicate to Employee" is dropped; the reminder stays in the app, off.
+The cancel and amend change (workflow state Cancelled, two new server scripts, Line Manager create/cancel/amend on
+goal sheets) has not run on any site yet: test it on testerp before production (see C).
 
 Before migrating on production, check:
 - **Back up the database first, and do not save an existing Performance Evaluation to test.** Production holds the 2025 results, typed in by hand, and the doctype keeps no change history (`track_changes` is 0). Production still runs the June version, whose script recalculates the scores on every save; until this release is on production, a save there can replace a typed result for good. With this release, records with a cycle year before 2026 are saved only by HR and keep their typed values and header; every other evaluation is still recalculated on save.
@@ -123,7 +124,7 @@ Documentation: `docs/how-it-works.md`, `docs/permissions.md`, `docs/changes.md`,
    `fixtures/custom_docperm.json`.
 6. **Checks after the migrate** (expected result in brackets):
    - Custom DocPerm on the three documents equals `fixtures/custom_docperm.json` [23 rows; the 14 level-0 rows are listed in `docs/permissions.md`];
-   - 10 Server Scripts of the module, 11 Client Scripts from the fixture ("Perfomance Settings" and "Rating Criteria Auto"
+   - 12 Server Scripts of the module (with "KRA and Goal Setup cancel check" and "KRA and Goal Setup amend"), 11 Client Scripts from the fixture ("Perfomance Settings" and "Rating Criteria Auto"
      disabled); testerp also keeps its old June client script "KRA and Goal Setup", so 12 there;
    - Performance Settings has the field Evaluation Deadline;
    - the six notifications: Enabled flag as before (F32: not known whether a migrate changes it; check here);
@@ -157,6 +158,10 @@ Documentation: `docs/how-it-works.md`, `docs/permissions.md`, `docs/changes.md`,
 - F22: whether the reports show fewer rows for the real HR account because of its User Permissions.
 - F32: whether a migrate switches the six notifications on.
 - The desktop entry, and the two client-script changes, in a browser (the sidebar was seen on the lab).
+- Goal sheet cancel and amend by the line manager (17 Dec 2026): as the line manager, Actions → Cancel on an
+  approved sheet of a reportee, then Amend; the copy must be a Draft the employee can open and send. Also: the
+  employee and HR get no Cancel action; the manager cannot cancel their own sheet; with an evaluation started
+  the cancel is refused.
 
 ## Rollback
 

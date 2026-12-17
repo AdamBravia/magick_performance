@@ -59,3 +59,10 @@ commits. One commit each, each migrated and re-tested on the lab.
 | 60cf215 | Cycle Progress showed the line manager stored on the goal sheet | the Line Manager column follows the Employee record | fixtures/report.json |
 | 02bd918 | The reminder still asked for an evaluation on a cancelled goal sheet | only submitted goal sheets get evaluation reminders | fixtures/server_script.json |
 | e1b3421 | The workspace showed Frappe's extra "Custom Documents" / "Custom Reports" cards (F24) | only the workspace's own cards | workspace file |
+
+### 17 Dec 2026, Adam's decisions
+
+| Commit | Before | After | Files |
+|---|---|---|---|
+| 77d0b21 | Only Administrator could cancel an approved goal sheet, and Amend failed (the copy kept the status Approved); an evaluation stayed linked to a cancelled sheet | the line manager cancels (workflow step Cancel → Cancelled) and amends; the copy is a Draft owned by the employee; cancel refused while an evaluation exists. Not yet run on a site | fixtures/workflow.json, workflow_state.json, workflow_action_master.json, doctype.json (status option Cancelled), custom_docperm.json (Line Manager create/cancel/amend), server_script.json (cancel check, amend, guard), hooks.py |
+| docs | "Communicate to Employee" and the reminder switch were open | dropped; reminder kept, off | docs only |

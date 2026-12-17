@@ -14,7 +14,7 @@ alone is not HR here. Administrator can do everything.
 | Performance Settings | Employee | yes | | | | | | | | | |
 | KRA and Goal Setup | HR Manager | yes | yes | yes | yes | | | | yes | yes | |
 | KRA and Goal Setup | System Manager | yes | yes | yes | yes | | | | yes | yes | |
-| KRA and Goal Setup | Line Manager | yes | yes | | | yes | | | yes | yes | |
+| KRA and Goal Setup | Line Manager | yes | yes | yes | | yes | yes | yes | yes | yes | |
 | KRA and Goal Setup | Employee | yes | yes | yes | | | | | | yes | yes |
 | Performance Evaluation | HR Manager | yes | yes | yes | yes | | | | yes | yes | |
 | Performance Evaluation | System Manager | yes | yes | yes | yes | | | | yes | yes | |
@@ -27,7 +27,9 @@ Notes:
 - No role submits, cancels or amends an evaluation: no workflow step submits it (Finalized is still a draft in
   Frappe's terms). HR Manager and System Manager lost submit, cancel and amend in pass 3, because a submit
   through the API froze the evaluation for the line manager.
-- Nobody except Administrator can cancel or amend an approved goal sheet. Open decision, see "Open decisions".
+- An approved goal sheet is cancelled and amended by the employee's line manager only (decision of 17 Dec 2026,
+  see "Goal sheet cancel and amend" below). The Line Manager row has create only for that copy: the guard still
+  refuses any other new goal sheet that is not the manager's own.
 - Several rows still carry the "share" right. A share (also the one "Assign To" makes) is allowed only to a
   person who may open the record anyway (see below; tested for goal sheets and Performance Settings; on
   evaluations no non-HR role has the share right). Shares made before this release stay.
@@ -96,6 +98,19 @@ Evaluation (script "Performance Evaluation"):
 - The goal sheet and the employee of an existing evaluation cannot be changed (non-HR).
 - Renaming is off on all three documents.
 
+Goal sheet cancel and amend (decision of 17 Dec 2026; built, not yet run on a site):
+- The workflow has a state Cancelled and the step Approved → **Cancel** → Cancelled for the role Line Manager,
+  not on a sheet the manager owns. Because of that state Frappe hides its own Cancel button for this document.
+- Script "KRA and Goal Setup cancel check" (Before Cancel, also for a cancel through the API): only the
+  employee's line manager from the Employee record, never on their own goal sheet; Administrator always. Refused
+  for everyone while an evaluation exists for the sheet ("Ask HR to delete it before the goal sheet is
+  cancelled"), so no evaluation stays linked to a cancelled sheet.
+- Script "KRA and Goal Setup amend" (Before Insert): the corrected copy starts as Draft (before, it kept the old
+  status, which made Amend fail), the rejection reason is cleared, and the copy belongs to the employee so they
+  can open it.
+- The guard lets the line manager create that copy only from a cancelled sheet of the same employee.
+- HR has no cancel or amend right on goal sheets.
+
 ## Reports
 
 | Report | Opens for | What it shows |
@@ -135,13 +150,9 @@ cycle year (as stored in the database) is before 2026 (approved by Adam on 16 De
   feedback texts, and the recommendation with its reason. These values are stored exactly as typed: nothing is
   recalculated and no rows are added by the app.
 
-## Open decisions
+## Decisions of 17 Dec 2026 (Adam)
 
-- Who may approve a goal sheet: settled. Adam's User Guide of 17 Sep 2026 gives Approve and Reject to the line
-  manager only; the app does exactly that (Administrator excepted).
-- Who may cancel and amend an approved goal sheet: today only Administrator. A cancelled goal sheet keeps the
-  status "Approved" (the workflow has no cancelled state), and amending it fails because the copy keeps that
-  status; the evaluation stays linked to the cancelled sheet. A fix needs a Cancelled state, a status reset on
-  amend and a rule for the linked evaluation.
-- "Communicate to Employee" by HR after Finalize, named in the September guide: there is no such workflow step.
-- The daily reminder: off unless the site switch is set (see DEPLOY.md). Not answered by Adam yet.
+- Who may approve a goal sheet: the employee's line manager only (his User Guide of 17 Sep 2026).
+- Who may cancel and amend an approved goal sheet: the employee's line manager (above).
+- "Communicate to Employee" by HR after Finalize: dropped; it was never a workflow step.
+- The daily reminder: kept in the app, switched off (see DEPLOY.md).

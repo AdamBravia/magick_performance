@@ -32,7 +32,7 @@ Reports To on the employee's Employee record.
 | Start a goal sheet | own only | own only | for anyone | own only |
 | Write the goals, Submit for Approval, Revise | own sheet, while Draft or Rejected | no (only on their own sheet) | can save in every state | no |
 | Approve or Reject a goal sheet | no | yes, for people who report to them, never their own | no (only as the real line manager) | no |
-| Cancel or amend an approved goal sheet | no | no | no (only Administrator) | no |
+| Cancel an approved goal sheet and correct it (Amend) | no | yes, for people who report to them, never their own, only while no evaluation was started from it | no | no |
 | Start an evaluation | own, from an approved goal sheet | own only | for anyone | own only |
 | Self review, Submit Self Review, Revise | own, while Draft or Revision Requested | no | can save in every state; never the manager ratings of their own evaluation | no |
 | Manager review, Finalize, ask for a revision | no | yes, while Submitted by Employee | no | no |
@@ -44,8 +44,8 @@ Reports To on the employee's Employee record.
 | Share or Assign To | only to someone who may open the record anyway | same | same | same |
 
 The employee learns the result from the mail "Your Performance Evaluation Has Been Finalized". The September
-guide also names a closing step "Communicate to Employee" by HR; that button does not exist in the app (it did
-not in September either). Open decision, see below.
+guide also named a closing step "Communicate to Employee" by HR; it never existed in the app, and Adam dropped
+it on 17 Dec 2026.
 
 ## The cycle, step by step
 
@@ -57,6 +57,7 @@ not in September either). Open decision, see below.
 | 4a | Line manager | KRA and Goal Setup | **Approve**. Only the employee's own line manager from the Employee record, never on their own goal sheet, and only while it is Pending Manager Approval. HR cannot approve for others, also not with the Line Manager role (an HR Manager who is the employee's Reports To and holds Line Manager approves as that line manager). The goals stay as the employee sent them. | **Approved** (submitted) | "Your KRA & Goal Setup Has Been Approved – {year}", to the employee |
 | 4b | Line manager | KRA and Goal Setup | **Reject**, with a reason in the rejection field (the app does not force it). | **Rejected** | "[Action Required] Your KRA & Goal Setup Has Been Rejected – {year}", to the employee |
 | 4c | Employee | KRA and Goal Setup | **Revise** a rejected sheet, then back to step 3. | **Draft** | none |
+| 4d | Line manager | KRA and Goal Setup | To correct an approved sheet: **Cancel** (Actions), then **Amend**. Only the employee's own line manager, never on their own sheet, and only while no evaluation was started from it (otherwise HR deletes the evaluation first). The copy (name ending -1) is a **Draft** that belongs to the employee, with the old goals; the employee corrects it and goes back to step 3. | **Cancelled** (old sheet), **Draft** (copy) | none |
 | 5 | Employee | Performance Evaluation | New evaluation from their approved goal sheet. The goal, self-review and manager-review rows are always filled in by the app from the goal sheet and the settings. Progress notes are required. | **Draft** | none |
 | 6 | Employee | Performance Evaluation | Rate themselves, enter goal progress (0–100), **Submit Self Review**. | **Submitted by Employee** | "[Action Required] Performance Evaluation Ready for Your Review – {employee} ({year})", to the line manager |
 | 7a | Line manager | Performance Evaluation | Rate each criterion, adjust the goal progress, write feedback, recommendation and reason, **Finalize**. | **Finalized** | "Your Performance Evaluation Has Been Finalized – {year}", to the employee |
@@ -182,12 +183,10 @@ HR reports: [Cycle Progress](screens/hr-report-cycle-progress.png),
 
 The employee's sidebar has no reports, the line manager's has Manager Queue only, HR's has all four.
 
-## Open decisions
+## Decisions of 17 Dec 2026 (Adam)
 
-- Who may approve a goal sheet: settled. Adam's guide of 17 Sep 2026 gives Approve and Reject to the line
-  manager only, and that is how the app works.
-- Who may cancel and amend an approved goal sheet: only Administrator today (see permissions.md). The guide says
-  employees never cancel or amend; it says nothing about HR.
-- "Communicate to Employee" (HR's closing step in the guide): not in the app. Either the workflow gets a
-  Finalized → Communicated step for HR, or the guide drops it; the Finalized mail already informs the employee.
-- The daily reminder stays off by default (not answered by Adam yet).
+- Who approves a goal sheet: the line manager only, as in his User Guide of 17 Sep 2026.
+- Cancel and correct an approved goal sheet: the line manager (see the cycle, step 4d). Built on 17 Dec 2026;
+  not run on a site yet (the local lab is no longer used; the test belongs on testerp).
+- "Communicate to Employee": dropped. The Finalized mail informs the employee.
+- The daily reminder: stays in the app, switched off.
