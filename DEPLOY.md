@@ -8,6 +8,28 @@ applied by `bench --site <site> migrate` (fixture sync + the `after_migrate` hoo
 Do not run `bench get-app` or `install-app --force` inside a running pod of the trial or production
 cluster. Bake the new commit into the image, roll the deployment, then migrate once.
 
+## Where it runs now (17 Dec 2026)
+
+- **testerp**: release 2, image arm64-20261217-r6 (frappe-image run
+  https://github.com/General-Magick-Industries/nuos-infrastructure-devops/actions/runs/50031619422), built from
+  General-Magick-Industries/magick_performance `main` 372b1ff. The bench-build pod finished with no error, fail,
+  traceback or skip line. All 12 server scripts, 11 client scripts and 6 notifications on the site equal the
+  fixture (content hash per record). Test results: docs/testerp-results-2026-12-17.md.
+- Rollback image for testerp: arm64-20261203-r4 (before this app's changes) or arm64-20261217-r5 (release 1);
+  database backup taken before the first deploy: `20261217_175843-testerp_globalmagicko_com-database.sql.gz`
+  (in the site's private backups folder on testerp).
+- **Production**: still the June version (0.0.1). Not deployed; promotion is on hold.
+
+## Release 2 (17 Dec 2026, GMI pull request #2, merge 372b1ff)
+
+Fixes from the first testerp run (docs/changes.md, last table): each workflow step only by its owner (employee
+or line manager), HR included; HR on own records is an employee; the stored manager follows today's Reports To
+until approval / Finalize; Blast Email only on submitted settings, no mail to sheets already with the manager or
+approved, cancelled-only employees skipped; only the line manager makes the corrected copy; rating tables open by
+the person's place on the record; the Submitted-by-Employee and Approved mails reworded. Fixtures only (server
+scripts, one client script, notifications); no schema change. Deploy: merge into GMI `main`, run frappe-image
+on `main` with deploy checked; the bench-build pod migrates.
+
 ## Release 2026-09-17 (branch `fix/qa-2026-09-17`)
 
 What changes on the site after `bench migrate`:
@@ -42,10 +64,9 @@ Added after a read-only look at testerp (16 Dec 2026, 03.50; testerp runs the Ju
 - `after_migrate` now also reconciles Custom DocPerm on **Performance Settings**. testerp has four older rows there
   (System Manager, HR Manager, HR User with write/create/delete, Employee read). Without this they would stay next to
   the shipped rows and HR User would keep write access. Expect the migrate line "removed N stale Custom DocPerm row(s)".
-- **Notifications:** on testerp all six Magick Performance notifications are disabled. The fixture has them enabled, so
-  a migrate probably switches them on (F32: not seen yet; the lab had them on before and after), and testerp holds
-  real staff addresses. Decide before migrating testerp: disable them
-  again right after migrate, or accept that test actions on real records notify real people.
+- **Notifications:** a migrate keeps each notification's Enabled flag as the site has it (Frappe skips that field
+  when it imports the fixture). Seen on testerp on 17 Dec 2026: all six were off before and stayed off after the
+  migrate. A site where they are off sends no step mails until someone switches them on.
 - testerp has an old client script **"KRA and Goal Setup"** (June) that is not in the fixtures. Migrate does not delete
   it, so it keeps running next to "KRA and Goal Setup default employee". Disable it after migrate if both set the
   employee.
@@ -67,9 +88,9 @@ Local lab test, 16 Dec 2026 (real `bench migrate`, three test users, one full cy
 After these, on the lab: the full cycle passes for all three roles; every blocker check passes.
 
 Pass 2 on the local lab (17 Dec 2026, 00:00-00:25), one commit each, each migrated and re-tested:
-F23, F20, F08, F15, F14, F28 (reminder runs only when the site default `magick_performance_reminders` is 1 -
-WAITING FOR ADAM'S YES; to switch it on: `bench --site <site> execute frappe.db.set_default --args "['magick_performance_reminders', '1']"`),
-F35, F34; and from an independent check: no self-approval on the Line Manager steps plus a Before Submit check on
+F23, F20, F08, F15, F14, F28 (reminder runs only when the site default `magick_performance_reminders` is 1;
+to switch it on: `bench --site <site> execute frappe.db.set_default --args "['magick_performance_reminders', '1']"`),
+F35, F34 (reminder off by default; Adam decided on 17 Dec 2026 to keep it in the app, off); and from an independent check: no self-approval on the Line Manager steps plus a Before Submit check on
 goal sheets (a manager could approve their own), and a tighter evaluation guard (own evaluation only, no re-linking,
 pre-2026 cut-off read from the database, who saves in which state, no added rows, progression 0-100, the manager
 keeps the employee's own inputs). Still open, see the lab LOG.md: HR cannot cancel/amend an approved goal sheet
@@ -105,7 +126,7 @@ Documentation: `docs/how-it-works.md`, `docs/permissions.md`, `docs/changes.md`,
 
 ### A. Trial site first (testerp)
 
-The prepared plan for testerp, with what testerp has today and how the code gets there:
+The testerp plan of 17 Dec 2026, now a record of what was done (before and after counts, steps, clean-up):
 `docs/testerp-test-plan.md`.
 
 1. **Backup:** `bench --site <site> backup` and copy the database file off the cluster. Write down its path.
@@ -130,7 +151,7 @@ The prepared plan for testerp, with what testerp has today and how the code gets
    - 12 Server Scripts of the module (with "KRA and Goal Setup cancel check" and "KRA and Goal Setup amend"), 11 Client Scripts from the fixture ("Perfomance Settings" and "Rating Criteria Auto"
      disabled); testerp also keeps its old June client script "KRA and Goal Setup", so 12 there;
    - Performance Settings has the field Evaluation Deadline;
-   - the six notifications: Enabled flag as before (F32: not known whether a migrate changes it; check here);
+   - the six notifications: Enabled flag as before (a migrate keeps it; seen on testerp);
    - Magick Performance shows in the sidebar (seen on the lab) and on the desktop (not looked at so far);
    - as an HR Manager account (not Administrator): the four reports open;
    - as the real HR account: the reports show the same rows as for Administrator (F22: User Permissions);
@@ -152,19 +173,32 @@ The prepared plan for testerp, with what testerp has today and how the code gets
 4. Image, rollout, `bench --site <site> migrate`, `clear-cache`, as A4-A5.
 5. **Read-only checks** as in A6. Do not save any existing evaluation to "test" it.
 6. HR fills the Evaluation Deadline of the cycles that should get evaluation reminders.
-7. Switch the reminder on only when HR wants it (waiting for Adam's yes):
+7. Switch the reminder on only when HR wants it (Adam, 17 Dec 2026: keep it off for now):
    `bench --site <site> execute frappe.db.set_default --args "['magick_performance_reminders', '1']"`
    (tried on the lab: read 0, set 1, read 1, set back to 0). To switch it off again, the same with '0'.
 
-### C. Only the trial site can show
+### C. What the trial site showed (17 Dec 2026)
 
-- F22: whether the reports show fewer rows for the real HR account because of its User Permissions.
-- F32: whether a migrate switches the six notifications on.
-- The desktop entry, and the two client-script changes, in a browser (the sidebar was seen on the lab).
-- Goal sheet cancel and amend by the line manager (17 Dec 2026): as the line manager, Actions → Cancel on an
-  approved sheet of a reportee, then Amend; the copy must be a Draft the employee can open and send. Also: the
-  employee and HR get no Cancel action; the manager cannot cancel their own sheet; with an evaluation started
-  the cancel is refused.
+- F22: yes. An "Employee" User Permission (all documents) on an HR account cuts the reports and Employee lists
+  to that one employee (test HR account: Cycle Progress 0 rows, Manager Queue 0, Recommendations 0, Score
+  Distribution 1). On production 2 of 8 enabled HR Manager users and 3 of 9 System Manager users have one:
+  remove it on the accounts that run the cycle before promoting.
+- F32: a migrate does not switch the notifications on or off.
+- Goal sheet cancel and amend by the line manager: works; employee and HR refused; refused with an evaluation
+  started; no mail. (docs/testerp-results-2026-12-17.md)
+- testerp gives the Employee role no read on Workflow, so ordinary users cannot run any Actions step from the
+  form there ("No permission for Workflow"). Production has the read rows. Before testing in a browser on
+  testerp, add a Custom DocPerm row (Workflow, role Employee, read) on testerp; the app does not ship it.
+- testerp gives read on Report only to System Manager, Magick System Manager and Accounts Manager, so HR Manager
+  and Line Manager users without one of those get "No permission for Report" on every report page in the
+  browser. Production has read for Stock User, HR User, Magick System Manager, Accounts Manager, System Manager:
+  all 8 enabled HR Manager users hold one, 1 of 8 Line Manager users does not. Before promoting, add a Custom
+  DocPerm row (Report, Line Manager, read) on the site; the app does not ship it.
+- The band table in the evaluation form shows percent ranges that do not match the bands (edge case 24 in
+  docs/how-it-works.md). Not fixed.
+- In a browser on testerp: the sidebar entry, both client-script changes and every step were used in the
+  recording of the tutorial video. The desktop icon was not looked at.
+- Test data removed afterwards; counts back to before the deploy (docs/testerp-results-2026-12-17.md).
 
 ## Rollback
 

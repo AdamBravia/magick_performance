@@ -1,77 +1,63 @@
-# Test on testerp (prepared 17 Dec 2026)
+# Test on testerp (plan of 17 Dec 2026, now a record)
 
 From 17 Dec 2026 the app is tested on testerp, not on the laptop lab (Adam: "gaperlu local docker lagi pake
-testerp aja", with no extra AWS cost). This page is the plan; nothing below has been done yet except the reading
-in "testerp today" and step 1.
+testerp aja", with no extra AWS cost). This page was the plan; every step below has been done. Results:
+`docs/testerp-results-2026-12-17.md`. Deploy record: `DEPLOY.md`, "Where it runs now".
 
 ## How the code reaches testerp
 
 - The image workflow `frappe-image` (infra repo `nuos-infrastructure-devops`) takes magick_performance from
-  **General-Magick-Industries/magick_performance, branch main**, not from AdamBravia/magick_performance where
-  pull request #2 is.
-- That `main` is at e88f5c1 (12 Jun 2026). Branch `fix/2026-12-16-reports-workspace` (209245e) sits on top of it:
-  a fast-forward of 60 commits (4 from the September QA, 56 from 15-17 Dec).
-- A push to the app repo does not start a build. After the code is on that `main`: GitHub → infra repo →
+  **General-Magick-Industries/magick_performance, branch main**, not from AdamBravia/magick_performance.
+- A push or a merge to the app repo builds nothing. After the code is on that `main`: GitHub → infra repo →
   Actions → frappe-image → Run workflow → `main`. It builds one image with the newest commit of all seven apps,
   rolls it out to `erp-trial` and runs `bench build` + `bench migrate --skip-failing`.
-- Cost: no new AWS resource (same pods, same volume). The only addition is one more image in ECR, as with every
-  deploy. Nothing is scaled up.
+- Cost: no new AWS resource (same pods, same volume); one more image in ECR per build. Nothing was scaled up.
 - Production is not touched: it is deployed by Terraform with a fixed image tag, and promotion is on hold.
 
-## testerp today (read with GET only, 17 Dec 2026, counts only)
+## testerp before and after (read 17 Dec 2026, counts only)
 
-| What | testerp now | after the deploy (expected) |
+| What | before the deploy | after |
 |---|---|---|
-| magick_performance | June version (e88f5c1) | 209245e |
-| Server Scripts of the module | 6 | 12 |
-| Client Scripts of the module | 7 (incl. the old "KRA and Goal Setup"; "Rating Criteria Auto" off) | 11 from the fixture + the old one = 12 |
-| Custom DocPerm rows (Settings / goal sheet / evaluation) | 4 / 4 / 11 | 23 in all, as `fixtures/custom_docperm.json` |
-| Line Manager on goal sheets | read, write, create, delete, submit, cancel, amend | read, write, create, submit, cancel, amend (no delete) |
-| The six notifications | all disabled | the fixture has them enabled (F32): expect them on after the migrate |
+| magick_performance | June version (e88f5c1) | release 2, GMI `main` 372b1ff, image arm64-20261217-r6 |
+| Server Scripts / Client Scripts / notifications of the module | 6 / 7 / 6 | 12 / 11 / 6 equal to the code (content hash per record). The old June client script "KRA and Goal Setup" was on testerp before the deploy; a migrate does not remove it |
+| The six notifications | all disabled | still disabled after the migrate (Frappe keeps the site's Enabled flag); switched on by hand for the tests, off again after the clean-up |
 | Reports Cycle Progress, Score Distribution, Manager Queue, Recommendations | none | 4 |
-| Performance Settings field Evaluation Deadline | missing | present |
-| Workflow State "Cancelled", action "Cancel" | exist already | unchanged |
+| Performance Settings field Evaluation Deadline | the plan listed it as missing | present (used in the video) |
 | Default outgoing mail account | "Trial ERPNext" | unchanged |
-| Performance Settings | 3 (2025, 2026, 2027), all draft | unchanged |
-| Goal sheets | 13 (5 approved, 2 cancelled) | unchanged |
-| Evaluations | 5 (1 Finalized, 2 before 2026, none submitted) | unchanged |
-| Shares on the three documents | 0 | 0 |
+| Performance Settings / goal sheets / evaluations | 3 / 13 / 5 | 3 / 13 / 5 after the clean-up |
 | Active employees | 114: 65 without Reports To, 13 without a user | unchanged |
-| Test accounts with Adam's plus-addresses | none | three to create (step 4) |
 
 Adam's own testerp account has HR Manager, System Manager, HR User, Line Manager and Employee, so it cannot stand
-in for a plain employee or a plain line manager.
+in for a plain employee or a plain line manager; test accounts on Adam's own mail domain were used instead.
 
-## Steps (each needs Adam's go-ahead; he clicks where a page changes data)
+## Steps, as done
 
-1. **Code to the deploy branch.** Done 17 Dec 2026: branch `fix/2026-12-16-reports-workspace` is on
-   General-Magick-Industries/magick_performance, pull request
-   https://github.com/General-Magick-Industries/magick_performance/pull/1 into `main` (61 commits, no conflicts).
-   Adam merges it; the merge alone builds nothing.
-2. **Backup of testerp** before the build: `bench --site testerp.globalmagicko.com backup` in the `erp-trial-app`
-   pod (Rancher → nonprod-frappe → the pod → Execute Shell). Write down the file names.
-3. **Build and roll out:** Run workflow `frappe-image` on `main`. Before that, compare the other six apps' commits
-   in the run summary with `app-versions.txt` of the image testerp runs now: anything new there comes along.
-   Read the `erp-trial-bench-build` log to the end (`--skip-failing` hides failed patches).
-4. **Right after the migrate:** disable the six Magick Performance notifications again (Notification list), unless
-   Adam wants them on. Check the "after" column above. Create three test users with Adam's plus-addresses
-   (employee, line manager, HR Manager) and two test employees in one company, the employee reporting to the
-   manager; use a far cycle year (2099) for the test cycle.
-5. **Test cycle** (as in `docs/test-report-2026-12-16.md`, pass 3): settings, Blast Email, goal sheet, reject and
-   revise, approve, evaluation, revision, finalize, HR change of a Finalized evaluation. Every mail goes to a
-   plus-address; the queue worker on testerp sends at once, so only test accounts take part.
-6. **New this week: cancel and correct** (not yet run anywhere):
-   - line manager: Actions → Cancel on the approved test goal sheet → status Cancelled;
-   - line manager: Amend → copy `...-2099-1`, status Draft, opens for the employee, the old goals are in it;
-   - employee corrects and sends it; line manager approves; an evaluation can be started from the copy;
-   - refused: employee and HR get no Cancel action, and an API cancel by them is refused; the line manager cannot
-     cancel their own goal sheet; a cancel while an evaluation exists is refused with the HR message.
-7. **Pre-2026 rule:** as HR, open one of the 2 evaluations from before 2026 and save it without changes; every
-   score and the header must stay the same (compare with the backup).
-8. **Clean up:** delete the test cycle, test employees and test users, or list what stays.
+1. **Code to the deploy branch.** GMI pull requests
+   https://github.com/General-Magick-Industries/magick_performance/pull/1 (merge 56bd3a2, image r5) and
+   https://github.com/General-Magick-Industries/magick_performance/pull/2 (release 2, merge 372b1ff, image r6).
+2. **Backup of testerp** before the build: `20261217_175843-testerp_globalmagicko_com-database.sql.gz`.
+3. **Build and roll out:** frappe-image on `main`; the bench-build log was read to the end, no failed patch.
+4. **After the migrate:** the column above was checked. Test users: an employee, a line manager, an HR Manager who
+   also holds Employee and Line Manager, and a System Manager; test employees in MAGICKPRO SERVICES SINGAPORE (0
+   real active employees). The HR test account's automatic "Employee" User Permission was removed (it cut its
+   reports to one employee).
+5. **Test cycle through the API** (cycle 2092): 87 of 87 checks passed, including reject and revise, approve,
+   evaluation, revision, finalize, HR change of a Finalized evaluation, HR's own records, reports and lists.
+6. **Cancel and correct:** passed (cancel by the line manager, copy -1 as Draft for the employee with the old goals,
+   second copy refused, employee and HR refused, cancel refused while an evaluation exists, no mail).
+7. **Pre-2026 rule:** of the 2 evaluations from 2025, one saved with no field changed; the other cannot be saved by
+   anyone because its required Employee Progression Notes is empty (nothing changed).
+8. **Browser run for the tutorial video** (cycle 2099): every step clicked, each step after Blast Email opened from
+   its mail link. Found there: no read on Workflow and on Report for ordinary roles on testerp, and the wrong
+   percent column of the band table (see the results page).
+9. **Clean-up:** all test records, employees, User Permissions and users deleted; notifications off; counts back to
+   3 / 13 / 5.
 
 ## Before a real cycle (not part of the test)
 
-65 of 114 active employees on testerp have no Reports To, and 13 have no user. With this release only the line
-manager from Reports To can approve a goal sheet or finalize an evaluation, so those people would be stuck. If
-production looks the same, HR fills Reports To (and the managers' users and the Line Manager role) first.
+- 65 of 114 active employees on testerp have no Reports To, and 13 have no user. Only the line manager from Reports
+  To can approve a goal sheet or finalize an evaluation, so those people would be stuck. If production looks the
+  same, HR fills Reports To (and the managers' users and the Line Manager role) first.
+- Site settings the app needs and does not ship: read on Workflow for everyone who presses an Actions step, read on
+  Report for everyone who opens a report, no Employee User Permission on the HR accounts that run the cycle
+  (`docs/permissions.md`, "Site settings the app depends on").

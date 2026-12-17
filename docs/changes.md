@@ -64,5 +64,25 @@ commits. One commit each, each migrated and re-tested on the lab.
 
 | Commit | Before | After | Files |
 |---|---|---|---|
-| 77d0b21 | Only Administrator could cancel an approved goal sheet, and Amend failed (the copy kept the status Approved); an evaluation stayed linked to a cancelled sheet | the line manager cancels (workflow step Cancel → Cancelled) and amends; the copy is a Draft owned by the employee; cancel refused while an evaluation exists. Not yet run on a site | fixtures/workflow.json, workflow_state.json, workflow_action_master.json, doctype.json (status option Cancelled), custom_docperm.json (Line Manager create/cancel/amend), server_script.json (cancel check, amend, guard), hooks.py |
+| 77d0b21 | Only Administrator could cancel an approved goal sheet, and Amend failed (the copy kept the status Approved); an evaluation stayed linked to a cancelled sheet | the line manager cancels (workflow step Cancel → Cancelled) and amends; the copy is a Draft owned by the employee; cancel refused while an evaluation exists. Not run on a site at that time; passed on testerp on 17 Dec 2026 (release 2) | fixtures/workflow.json, workflow_state.json, workflow_action_master.json, doctype.json (status option Cancelled), custom_docperm.json (Line Manager create/cancel/amend), server_script.json (cancel check, amend, guard), hooks.py |
 | docs | "Communicate to Employee" and the reminder switch were open | dropped; reminder kept, off | docs only |
+
+### Release 2 after the first testerp run (17 Dec 2026)
+
+The branch reached testerp through the GMI organisation repository: pull request #1
+(https://github.com/General-Magick-Industries/magick_performance/pull/1, merge 56bd3a2) built image
+arm64-20261217-r5; the first run there found the points below. They were fixed in one commit, merged through
+pull request #2 (https://github.com/General-Magick-Industries/magick_performance/pull/2, merge 372b1ff) and built
+as image arm64-20261217-r6. The test run after it passed 87 of 87 checks (testerp-results-2026-12-17.md).
+
+| Commit | What was wrong | What a user notices now | Files |
+|---|---|---|---|
+| 02af392 | HR holding the Line Manager role could reject goal sheets and finalize or send back evaluations of anyone; HR holding the Employee role could press Submit for Approval, Submit Self Review and Revise on anyone's record | each step only by its owner (employee or line manager), HR included; HR can still correct a record without changing its status | fixtures/server_script.json ("KRA and Goal Setup guard", "Performance Evaluation") |
+| 02af392 | HR could edit their own goal sheet while it waited for their manager, and was treated as HR on their own records | on their own records HR is an employee | fixtures/server_script.json |
+| 02af392 | The manager stored on a sheet stayed as it was at the blast; after a Reports To change the review mail went to the former manager | the stored manager follows today's Reports To on every save until the sheet is approved or the evaluation Finalized | fixtures/server_script.json |
+| 02af392 | Blast Email ran on unsubmitted settings, and mailed everyone who had any sheet of the cycle again, also when it was with the manager, approved or cancelled (the link could point to the cancelled sheet) | refused until the settings are submitted; no mail when the sheet is Pending or Approved; cancelled-only employees skipped, each with a reason in the summary | fixtures/server_script.json ("Performance settings blast mail") |
+| 02af392 | The employee could make the corrected copy (Amend) through the API | only the line manager | fixtures/server_script.json ("KRA and Goal Setup amend") |
+| 02af392 | Self Review was read-only for every holder of the Line Manager role, also on their own evaluation | the rating tables open by the person's place on the record (employee, line manager, HR on others) | fixtures/client_script.json ("Performance Evaluation Self rating") |
+| 02af392 | The "Submitted by Employee" mail was plain; the Approved mail promised a separate mail when the evaluation starts, which does not exist | HTML mail with an "Open & Review the Evaluation" button; the Approved mail says the employee starts the evaluation themselves | fixtures/notification.json |
+| docs | Docs said a migrate may switch the notifications on (F32) | it does not: the site's Enabled flag is kept (seen on testerp) | docs |
+| docs | The browser run for the video found two site settings and one form defect the API run could not see | documented, not changed in code: read on Workflow and on Report are site settings (`permissions.md`); the band table's percent column is wrong (`how-it-works.md`, edge case 24) | docs |
