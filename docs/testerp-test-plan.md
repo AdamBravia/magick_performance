@@ -58,6 +58,6 @@ in for a plain employee or a plain line manager; test accounts on Adam's own mai
 - 65 of 114 active employees on testerp have no Reports To, and 13 have no user. Only the line manager from Reports
   To can approve a goal sheet or finalize an evaluation, so those people would be stuck. If production looks the
   same, HR fills Reports To (and the managers' users and the Line Manager role) first.
-- Site settings the app needs and does not ship: read on Workflow for everyone who presses an Actions step, read on
-  Report for everyone who opens a report, no Employee User Permission on the HR accounts that run the cycle
-  (`docs/permissions.md`, "Site settings the app depends on").
+- Read rights the app needs on Frappe doctypes (Workflow, Report, Kanban Board, Flow): since release 3 the app's
+  patch adds them on migrate (`docs/permissions.md`, "Read rights on Frappe doctypes (release 3)"). An Employee
+  User Permission on an HR account still limits the Employee list and documents ("What else HR has to keep right").

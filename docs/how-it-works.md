@@ -327,6 +327,8 @@ HR reports: [Cycle Progress](screens/hr-report-cycle-progress.png),
 [Score Distribution](screens/hr-report-score-distribution.png),
 [Manager Queue](screens/hr-report-manager-queue.png),
 [Recommendations](screens/hr-report-recommendations.png).
+These four screens are from before release 3. Release 3.1, with colours: [Cycle Progress](screens/hr-report-cycle-progress-r3.png),
+[Recommendations](screens/hr-report-recommendations-r3.png) (testerp, test accounts, 17 Dec 2026).
 
 ## Decisions of 17 Dec 2026 (Adam)
 

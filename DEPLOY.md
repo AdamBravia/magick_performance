@@ -10,14 +10,15 @@ cluster. Bake the new commit into the image, roll the deployment, then migrate o
 
 ## Where it runs now (17 Dec 2026)
 
-- **testerp**: release 2, image arm64-20261217-r6 (frappe-image run
-  https://github.com/General-Magick-Industries/nuos-infrastructure-devops/actions/runs/50031619422), built from
-  General-Magick-Industries/magick_performance `main` 372b1ff. The bench-build pod finished with no error, fail,
-  traceback or skip line. All 12 server scripts, 11 client scripts and 6 notifications on the site equal the
-  fixture (content hash per record). Test results: docs/testerp-results-2026-12-17.md.
-- Rollback image for testerp: arm64-20261203-r4 (before this app's changes) or arm64-20261217-r5 (release 1);
-  database backup taken before the first deploy: `20261217_175843-testerp_globalmagicko_com-database.sql.gz`
-  (in the site's private backups folder on testerp).
+- **testerp**: release 3.1, image arm64-20261217-r8 (frappe-image run https://github.com/General-Magick-Industries/nuos-infrastructure-devops/actions/runs/50092510873), built from
+  General-Magick-Industries/magick_performance `main` 955dc53 (pull requests #4 and #5). The bench-build pod
+  finished with no error, fail, traceback or skip line. All 14 server scripts, 14 client scripts, 7 notifications
+  and 4 reports on the site equal the fixture (content hash per record). Test results:
+  docs/testerp-results-2026-12-17.md.
+- Rollback image for testerp: arm64-20261217-r6 (release 2), arm64-20261217-r5 (release 1) or arm64-20261203-r4
+  (before this app's changes). Database backups in the site's private backups folder on testerp:
+  `20261217_175843-testerp_globalmagicko_com-database.sql.gz` (before release 1) and
+  `20261217_215157-testerp_globalmagicko_com-database.sql.gz` (before release 3).
 - **Production**: still the June version (0.0.1). Not deployed; promotion is on hold.
 
 ## Release 3 (17 Dec 2026, GMI pull request #4, commit 6f586c5)
@@ -174,10 +175,13 @@ The testerp plan of 17 Dec 2026, now a record of what was done (before and after
    `fixtures/custom_docperm.json`.
 6. **Checks after the migrate** (expected result in brackets):
    - Custom DocPerm on the three documents equals `fixtures/custom_docperm.json` [23 rows; the 14 level-0 rows are listed in `docs/permissions.md`];
-   - 12 Server Scripts of the module (with "KRA and Goal Setup cancel check" and "KRA and Goal Setup amend"), 11 Client Scripts from the fixture ("Perfomance Settings" and "Rating Criteria Auto"
-     disabled); testerp also keeps its old June client script "KRA and Goal Setup", so 12 there;
-   - Performance Settings has the field Evaluation Deadline;
-   - the six notifications: Enabled flag as before (a migrate keeps it; seen on testerp);
+   - 14 Server Scripts of the module, 14 Client Scripts from the fixture ("Perfomance Settings" and "Rating
+     Criteria Auto" disabled); testerp also keeps its old June client script "KRA and Goal Setup";
+   - Performance Settings has the field Evaluation Deadline; Performance Evaluation has Reason for Revision;
+   - the seven notifications: Enabled flag as before for the six old ones (a migrate keeps it; seen on testerp);
+     "KRA and Goal setup corrected copy" arrives switched on: switch it off if the others are off;
+   - Patch Log has both `site_read_permissions_2026_12` patches; the read rows of docs/permissions.md
+     ("Read rights on Frappe doctypes") exist;
    - Magick Performance shows in the sidebar (seen on the lab) and on the desktop (not looked at so far);
    - as an HR Manager account (not Administrator): the four reports open;
    - as the real HR account: the reports show the same rows as for Administrator (F22: User Permissions);
@@ -205,25 +209,23 @@ The testerp plan of 17 Dec 2026, now a record of what was done (before and after
 
 ### C. What the trial site showed (17 Dec 2026)
 
-- F22: yes. An "Employee" User Permission (all documents) on an HR account cuts the reports and Employee lists
-  to that one employee (test HR account: Cycle Progress 0 rows, Manager Queue 0, Recommendations 0, Score
-  Distribution 1). On production 2 of 8 enabled HR Manager users and 3 of 9 System Manager users have one:
-  remove it on the accounts that run the cycle before promoting.
-- F32: a migrate does not switch the notifications on or off.
+- F22: an "Employee" User Permission (all documents) on an HR account cut the reports to that one employee
+  under release 2. Release 3 reports have no Link columns: an HR test account with that User Permission saw all
+  4 rows of Cycle Progress (test of release 3). It still limits the Employee list and the documents themselves;
+  on production 2 of 8 enabled HR Manager users and 3 of 9 System Manager users have one. Check those accounts
+  before HR runs a cycle with them.
+- F32: a migrate does not switch the notifications on or off; a notification new to the site arrives switched on.
 - Goal sheet cancel and amend by the line manager: works; employee and HR refused; refused with an evaluation
-  started; no mail. (docs/testerp-results-2026-12-17.md)
-- testerp gives the Employee role no read on Workflow, so ordinary users cannot run any Actions step from the
-  form there ("No permission for Workflow"). Production has the read rows. Before testing in a browser on
-  testerp, add a Custom DocPerm row (Workflow, role Employee, read) on testerp; the app does not ship it.
-- testerp gives read on Report only to System Manager, Magick System Manager and Accounts Manager, so HR Manager
-  and Line Manager users without one of those get "No permission for Report" on every report page in the
-  browser. Production has read for Stock User, HR User, Magick System Manager, Accounts Manager, System Manager:
-  all 8 enabled HR Manager users hold one, 1 of 8 Line Manager users does not. Before promoting, add a Custom
-  DocPerm row (Report, Line Manager, read) on the site; the app does not ship it.
-- The band table in the evaluation form shows percent ranges that do not match the bands (edge case 24 in
-  docs/how-it-works.md). Not fixed.
-- In a browser on testerp: the sidebar entry, both client-script changes and every step were used in the
-  recording of the tutorial video. The desktop icon was not looked at.
+  started; since release 3 the corrected copy mails the employee. (docs/testerp-results-2026-12-17.md)
+- testerp had no read on Workflow for Employee, on Report for HR Manager and Line Manager, on Kanban Board for
+  ordinary users and on Flow Model / Flow Agent for All, so the browser showed access messages. Release 3 and 3.1
+  add those read rows through the app's patches (docs/permissions.md); on testerp the browser run of release 3.1
+  showed none of the messages and needed no workaround.
+- On production the patch adds read on Kanban Board (Desk User), Report (HR Manager, Line Manager) and Workflow
+  (Line Manager, HR Manager). On a site without the Flow app the Flow rows are skipped.
+- The band table in the evaluation form shows the final-score range of each band (release 3).
+- In a browser on testerp: the sidebar entry and every step were used in the recording of the tutorial video.
+  The desktop icon was not looked at.
 - Test data removed afterwards; counts back to before the deploy (docs/testerp-results-2026-12-17.md).
 
 ## Rollback
