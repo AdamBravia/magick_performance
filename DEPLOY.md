@@ -105,6 +105,9 @@ Documentation: `docs/how-it-works.md`, `docs/permissions.md`, `docs/changes.md`,
 
 ### A. Trial site first (testerp)
 
+The prepared plan for testerp, with what testerp has today and how the code gets there:
+`docs/testerp-test-plan.md`.
+
 1. **Backup:** `bench --site <site> backup` and copy the database file off the cluster. Write down its path.
 2. **List what is there now** (read only), and keep the lists with the backup:
    - Custom DocPerm rows on Performance Settings, KRA and Goal Setup, Performance Evaluation;
