@@ -52,3 +52,11 @@ def reconcile_custom_docperms():
 
 def after_migrate():
 	reconcile_custom_docperms()
+
+
+def after_install():
+	# Release 3 (17 Dec 2026): a fresh install marks every patch as done without running it, so the read rights
+	# of patches/site_read_permissions_2026_12.py are added here too
+	from magick_performance.patches.site_read_permissions_2026_12 import execute
+
+	execute()

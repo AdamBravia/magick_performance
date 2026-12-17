@@ -86,7 +86,7 @@ app_license = "mit"
 # ------------
 
 # before_install = "magick_performance.install.before_install"
-# after_install = "magick_performance.install.after_install"
+after_install = "magick_performance.install.after_install"
 after_migrate = "magick_performance.install.after_migrate"
 
 # Uninstallation
