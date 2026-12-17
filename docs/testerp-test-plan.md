@@ -2,7 +2,7 @@
 
 From 17 Dec 2026 the app is tested on testerp, not on the laptop lab (Adam: "gaperlu local docker lagi pake
 testerp aja", with no extra AWS cost). This page is the plan; nothing below has been done yet except the reading
-in "testerp today".
+in "testerp today" and step 1.
 
 ## How the code reaches testerp
 
@@ -44,9 +44,10 @@ in for a plain employee or a plain line manager.
 
 ## Steps (each needs Adam's go-ahead; he clicks where a page changes data)
 
-1. **Code to the deploy branch.** Push branch `fix/2026-12-16-reports-workspace` to
-   General-Magick-Industries/magick_performance and open a pull request into `main` there; Adam merges it.
-   (Or merge pull request #2 into AdamBravia `main` first and open the PR from there.)
+1. **Code to the deploy branch.** Done 17 Dec 2026: branch `fix/2026-12-16-reports-workspace` is on
+   General-Magick-Industries/magick_performance, pull request
+   https://github.com/General-Magick-Industries/magick_performance/pull/1 into `main` (61 commits, no conflicts).
+   Adam merges it; the merge alone builds nothing.
 2. **Backup of testerp** before the build: `bench --site testerp.globalmagicko.com backup` in the `erp-trial-app`
    pod (Rancher → nonprod-frappe → the pod → Execute Shell). Write down the file names.
 3. **Build and roll out:** Run workflow `frappe-image` on `main`. Before that, compare the other six apps' commits
