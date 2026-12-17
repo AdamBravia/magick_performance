@@ -79,5 +79,14 @@
   "name": "Submitted by Employee",
   "style": "",
   "workflow_state_name": "Submitted by Employee"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "remove",
+  "modified": "2026-12-17 12:00:00.000000",
+  "name": "Cancelled",
+  "style": "Inverse",
+  "workflow_state_name": "Cancelled"
  }
 ]

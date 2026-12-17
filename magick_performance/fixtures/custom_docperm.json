@@ -1,8 +1,8 @@
 [
  {
-  "amend": 0,
-  "cancel": 0,
-  "create": 0,
+  "amend": 1,
+  "cancel": 1,
+  "create": 1,
   "delete": 0,
   "docstatus": 0,
   "doctype": "Custom DocPerm",
@@ -12,7 +12,7 @@
   "impersonate": 0,
   "import": 1,
   "mask": 1,
-  "modified": "2026-12-16 23:39:00.000000",
+  "modified": "2026-12-17 12:00:00.000000",
   "name": "mss1ebkbpq",
   "parent": "KRA and Goal Setup",
   "permlevel": 0,
