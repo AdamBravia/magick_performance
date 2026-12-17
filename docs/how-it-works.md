@@ -14,6 +14,39 @@ Everything is under **Magick Performance** in the desk sidebar: the documents, t
 "Line manager" in this app always means the person in **Reports To** on the employee's Employee record, and
 that person's user. A value typed into the line manager field of a document is not used for permissions.
 
+## Who can do what
+
+The workflow (the steps and who presses each button) is the one in Adam's own User Guide and QA walkthrough of
+17 Sep 2026; the app has the same states and buttons. What changed since then is that the server now makes sure
+only those people can do each step, also outside the buttons (API, sharing, imports). An updated user guide,
+"Magick Performance - User Guide 2026-12", sits next to the September one.
+
+"HR" means the role HR Manager or System Manager. HR User alone is not HR. "Line manager" means the person in
+Reports To on the employee's Employee record.
+
+| What | Employee | Line manager | HR | HR User (alone) |
+|---|---|---|---|---|
+| Open a cycle (create Performance Settings) | no | no | yes; only HR Manager can submit it | no |
+| Press Blast Email | no | no | yes | no |
+| See Performance Settings | own company | own company | all | all companies |
+| Start a goal sheet | own only | own only | for anyone | own only |
+| Write the goals, Submit for Approval, Revise | own sheet, while Draft or Rejected | no (only on their own sheet) | can save in every state | no |
+| Approve or Reject a goal sheet | no | yes, for people who report to them, never their own | no (only as the real line manager) | no |
+| Cancel or amend an approved goal sheet | no | no | no (only Administrator) | no |
+| Start an evaluation | own, from an approved goal sheet | own only | for anyone | own only |
+| Self review, Submit Self Review, Revise | own, while Draft or Revision Requested | no | can save in every state; never the manager ratings of their own evaluation | no |
+| Manager review, Finalize, ask for a revision | no | yes, while Submitted by Employee | no | no |
+| Change a Finalized evaluation | no | no | yes (in the desk HR Manager; System Manager only through the API) | no |
+| Change results from before 2026 | no | no | yes, not their own | no |
+| Delete a goal sheet or an evaluation | no | no | yes | no |
+| See goal sheets and evaluations | own | own and direct reports | all | own (and team, if also a line manager) |
+| Reports | none | Manager Queue (own queue) | all four | none |
+| Share or Assign To | only to someone who may open the record anyway | same | same | same |
+
+The employee learns the result from the mail "Your Performance Evaluation Has Been Finalized". The September
+guide also names a closing step "Communicate to Employee" by HR; that button does not exist in the app (it did
+not in September either). Open decision, see below.
+
 ## The cycle, step by step
 
 | # | Who | Form | What they do | State after | Mail sent (subject), to whom |
@@ -151,6 +184,10 @@ The employee's sidebar has no reports, the line manager's has Manager Queue only
 
 ## Open decisions
 
-- Who may approve a goal sheet: only the employee's line manager (unchanged; not answered by Adam yet).
+- Who may approve a goal sheet: settled. Adam's guide of 17 Sep 2026 gives Approve and Reject to the line
+  manager only, and that is how the app works.
+- Who may cancel and amend an approved goal sheet: only Administrator today (see permissions.md). The guide says
+  employees never cancel or amend; it says nothing about HR.
+- "Communicate to Employee" (HR's closing step in the guide): not in the app. Either the workflow gets a
+  Finalized → Communicated step for HR, or the guide drops it; the Finalized mail already informs the employee.
 - The daily reminder stays off by default (not answered by Adam yet).
-- Who may cancel and amend an approved goal sheet: only Administrator today (see permissions.md).

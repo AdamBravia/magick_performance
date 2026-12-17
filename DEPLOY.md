@@ -89,8 +89,9 @@ Pass 3 on the local lab (17 Dec 2026), one commit each, each migrated and re-tes
 - Evaluations: rows of a new evaluation always from the goal sheet and settings; on non-HR saves the stored rows
   are the truth and only the saver's own inputs are taken; ratings 0-1; no role can submit, cancel or amend.
 - HR User can open the Performance Settings of every company (read only).
-Still open: who may approve a goal sheet (only the line manager today), who may cancel and amend one (only
-Administrator), the reminder switch (off by default). All three wait for Adam.
+Settled: only the line manager approves a goal sheet (Adam's User Guide of 17 Sep 2026). Still open: who may
+cancel and amend one (only Administrator), HR's "Communicate to Employee" step from the guide (not in the app),
+the reminder switch (off by default). These wait for Adam.
 
 Before migrating on production, check:
 - **Back up the database first, and do not save an existing Performance Evaluation to test.** Production holds the 2025 results, typed in by hand, and the doctype keeps no change history (`track_changes` is 0). Production still runs the June version, whose script recalculates the scores on every save; until this release is on production, a save there can replace a typed result for good. With this release, records with a cycle year before 2026 are saved only by HR and keep their typed values and header; every other evaluation is still recalculated on save.

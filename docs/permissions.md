@@ -137,10 +137,11 @@ cycle year (as stored in the database) is before 2026 (approved by Adam on 16 De
 
 ## Open decisions
 
-- Who may approve a goal sheet: today only the employee's line manager (Administrator excepted). Not answered
-  by Adam yet; unchanged on purpose.
+- Who may approve a goal sheet: settled. Adam's User Guide of 17 Sep 2026 gives Approve and Reject to the line
+  manager only; the app does exactly that (Administrator excepted).
 - Who may cancel and amend an approved goal sheet: today only Administrator. A cancelled goal sheet keeps the
   status "Approved" (the workflow has no cancelled state), and amending it fails because the copy keeps that
   status; the evaluation stays linked to the cancelled sheet. A fix needs a Cancelled state, a status reset on
   amend and a rule for the linked evaluation.
+- "Communicate to Employee" by HR after Finalize, named in the September guide: there is no such workflow step.
 - The daily reminder: off unless the site switch is set (see DEPLOY.md). Not answered by Adam yet.

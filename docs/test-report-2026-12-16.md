@@ -261,6 +261,6 @@ What became of them:
 | Deploy check that every Reports To can approve | added to DEPLOY.md A6 | - |
 | Wording (F32, sidebar, HR User, levels 1-3, System Manager on Finalized, test years, claim 17 "before", the mail table) | corrected | - |
 
-Still open after this: who may approve (decision), who may cancel and amend a goal sheet (decision), the reminder
+Still open after this: who may approve (decision; settled later the same day by Adam's September guide: line manager only), who may cancel and amend a goal sheet (decision), the reminder
 switch (decision); a System Manager without HR Manager on a Finalized form, HR-User-only reports, the desktop
 icon and the two client-script changes in a browser, F22 and F32 (trial site only).
